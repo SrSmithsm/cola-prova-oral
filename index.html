@@ -200,7 +200,7 @@
     <div class="search-row">
       <label class="search">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Buscar: ordenar, cor, botão, useState, 409, toast..." autocomplete="off" aria-label="Buscar" />
+        <input id="q" type="search" placeholder="Digite do seu jeito: botão vermelho, mudar a ordem, aviso verde..." autocomplete="off" aria-label="Buscar" />
         <kbd>/</kbd>
       </label>
     </div>
@@ -678,11 +678,111 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const norm = (s) => String(s).normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 const strip = (s) => String(s).replace(/<[^>]+>/g, " ");
 
+/* ---------- Busca inteligente ----------
+   - ignora palavras de ligação ("mudar", "como", "do", "quero"...)
+   - entende sinônimos ("popup" = confirmação, "pesquisa" = busca, "vermelho" = destructive)
+   - ordena os cartões pelo que mais combina (não exige todas as palavras) */
+const STOP = new Set(("a o e as os um uma uns umas de do da dos das no na nos nas em para pra pro por pelo pela pelos pelas " +
+  "com sem que se eu ele ela isso esse essa este esta aqui ali la ja so tambem mais muito " +
+  "como onde qual quais quando porque pq quero queria gostaria preciso pode posso consigo fazer faz faco " +
+  "mudar muda mude mudo trocar troca troque alterar altera altere alteracao mexer mexe mexo modificar modifica editar edita " +
+  "deixar deixa deixe colocar coloca coloque ficar fique fica tal coisa outra outro algo professor pediu pedir pede ao aos " +
+  "e ser sera seja tem ter ver vou vai quando esta estao estiver ta").split(" "));
+const SYN = {};
+[
+  ["ordem ordenar ordenacao ordena organizar organiza classificar classifica sequencia sort", "ordem ordenar ordenacao order sort"],
+  ["alfabetica alfabetico", "asc alfabetic nome titulo"],
+  ["antigo antigos velho velhos", "antigo asc"],
+  ["recente recentes novo novos", "recente desc"],
+  ["crescente", "asc crescente"], ["decrescente", "desc decrescente"],
+  ["botao botoes button", "botao button"],
+  ["vermelho vermelha", "vermelho red destructive"],
+  ["verde", "verde emerald success"], ["azul", "azul blue info"], ["amarelo amarela laranja", "amarelo amber warning"],
+  ["cor cores colorir estilo visual aparencia", "cor variant classname tailwind"],
+  ["popup pop alerta certeza confirmar confirmacao confirm perguntar pergunta", "confirm confirmacao confirmar"],
+  ["janela modal dialogo", "modal dialog janela"],
+  ["aviso avisos notificacao toast", "aviso toast"],
+  ["mensagem mensagens msg", "mensagem toast erro texto"],
+  ["erro erros falha", "erro error 400 409"],
+  ["sucesso deu certo", "sucesso success"],
+  ["pesquisa pesquisar busca buscar procurar procura", "busca pesquisa placeholder"],
+  ["filtro filtrar filtra", "filtro filter situacao"],
+  ["inicial inicio comecar comeca abrir abre padrao default", "inicial usestate padrao comecar"],
+  ["nome nomes renomear", "nome renomear leitor"],
+  ["coluna colunas", "coluna tablehead"],
+  ["lista tabela linhas", "lista tabela"],
+  ["vazia vazio nenhum nada", "vazia vazio nenhum"],
+  ["titulo", "titulo title"], ["pagina tela", "pagina tela cabecalho"],
+  ["icone icones", "icone lucide"],
+  ["disponivel disponiveis livre livres", "disponivel"],
+  ["emprestado emprestados", "emprestado"],
+  ["livro livros exemplar exemplares", "livro titulo exemplar"],
+  ["leitor leitores pessoa aluno usuario cliente", "leitor nome_leitor"],
+  ["regra regras validacao validar bloquear impedir proibir", "regra valida bloque"],
+  ["esconder ocultar tirar remover apagar sumir", "esconder apagar filter"],
+  ["mostrar mostre exibir aparecer apareca", "mostrar exibi"],
+  ["prazo dias atraso multa limite", "prazo dias atraso"],
+  ["menu lateral sidebar navegacao", "menu"],
+  ["selo selos badge etiqueta status situacao", "selo badge situacao"],
+  ["contador quantidade total contagem", "contador quantidade"],
+  ["banco sqlite sql database", "banco sqlite sql"],
+  ["api backend servidor", "api servidor"],
+  ["react frontend front", "react frontend"],
+  ["devolucao devolver devolvido devolvidos", "devolucao devolver devolvido"],
+  ["retirada retirar emprestar emprestimo emprestimos", "retirada emprest"],
+  ["placeholder dica", "placeholder dica"],
+  ["futuro futura", "futuro"], ["data datas dia", "data"],
+  ["conflito duplicado duplicidade 409", "409 conflito"],
+  ["atalho atalhos tecla teclado", "atalhos ctrl"],
+].forEach(([keys, vals]) => keys.split(" ").forEach((k) => (SYN[k] = vals.split(" "))));
+
+// palavras extras para cartões que costumam ser buscados com outras palavras
+const EXTRA = {
+  "1": "titulo pagina cabecalho nome icone texto botao",
+  "1B": "titulo janela texto",
+  "2": "estilo aparencia",
+  "4": "popup alerta janela certeza perguntar",
+  "6": "texto",
+  "7": "notificacao mensagem",
+  "17": "texto",
+  "18": "nome renomear apagar esconder tirar remover",
+  "22": "nome texto",
+  "13C": "mostrar exibir",
+  "19": "mostrar"
+};
+
+const escRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function variants(t) {
+  const v = new Set([t, ...(SYN[t] || [])]);
+  if (t.length > 4 && t.endsWith("oes")) v.add(t.slice(0, -3) + "ao");
+  if (t.length > 4 && t.endsWith("eis")) v.add(t.slice(0, -3) + "el");
+  if (t.length > 3 && t.endsWith("s")) v.add(t.slice(0, -1));
+  return [...v].filter(Boolean);
+}
+function parseQuery(q) {
+  return norm(q).replace(/[^a-z0-9#_ ]/g, " ").split(/\s+/).filter((t) => t && !STOP.has(t))
+    .map((t) => ({ t, re: new RegExp("(^|[^a-z0-9])(" + variants(t).map(escRe).join("|") + ")") }));
+}
+
 ITENS.forEach((it) => {
+  it._title = norm([it.titulo, it.palavras, EXTRA[it.n], CATS[it.cat]].filter(Boolean).join(" "));
   it._text = norm([it.n, "#" + it.n, it.titulo, it.arquivo, it.onde, it.pedido, it.antes, it.depois,
     (it.opcoes || []).flat().join(" "), strip((it.explica || []).join(" ")), it.prova, it.fala, it.aviso,
-    it.palavras, CATS[it.cat], LAYERS[it.camada]].filter(Boolean).join(" "));
+    it.palavras, EXTRA[it.n], CATS[it.cat], LAYERS[it.camada]].filter(Boolean).join(" "));
 });
+
+function scoreItem(it, terms) {
+  let hits = 0, score = 0;
+  terms.forEach(({ t, re }) => {
+    if (t.startsWith("#")) { if (("#" + norm(it.n)) === t) { hits++; score += 20; } return; }
+    const inTitle = re.test(it._title), inText = inTitle || re.test(it._text);
+    if (inText) { hits++; score += inTitle ? 3 : 1; }
+    // a palavra EXATA (não só o sinônimo) no título vale um pouco mais
+    if (new RegExp("(^|[^a-z0-9])" + escRe(t)).test(it._title)) score += 1;
+  });
+  if (it.destaque) score += 0.5;
+  return { hits, score };
+}
 
 function highlight(html, terms) {
   if (!terms.length) return html;
@@ -751,39 +851,54 @@ function chip(group, key, label, count) {
 }
 
 function render() {
-  const terms = norm(state.q).split(/\s+/).filter(Boolean);
-  const matchQ = (it) => terms.every((t) => it._text.includes(t));
-  const byQ = ITENS.filter(matchQ);
+  const terms = parseQuery(state.q);
+  const searching = terms.length > 0;
+
+  // pontua cada cartão; sem busca, todos entram
+  ITENS.forEach((it) => Object.assign(it, searching ? scoreItem(it, terms) : { hits: 1, score: 0 }));
+  const inFilters = (it, c = state.cat, l = state.layer) => (c === "todas" || it.cat === c) && (l === "todas" || it.camada === l);
+  const pool = ITENS.filter((it) => it.hits > 0);
+  // "melhores" = os que batem com mais palavras da busca
+  const best = (arr) => { const m = Math.max(0, ...arr.map((it) => it.hits)); return arr.filter((it) => it.hits === m && m > 0); };
 
   // chips com contagem
-  const catCount = (c) => byQ.filter((it) => (c === "todas" || it.cat === c) && (state.layer === "todas" || it.camada === state.layer)).length;
+  const catCount = (c) => best(pool.filter((it) => inFilters(it, c))).length;
   $("#cats").innerHTML = chip("cat", "todas", "Tudo", catCount("todas")) +
     Object.entries(CATS).map(([k, v]) => chip("cat", k, v, catCount(k))).join("");
-  const layerCount = (l) => byQ.filter((it) => (state.cat === "todas" || it.cat === state.cat) && (l === "todas" || it.camada === l)).length;
+  const layerCount = (l) => best(pool.filter((it) => inFilters(it, state.cat, l))).length;
   $("#layers").innerHTML = chip("layer", "todas", "Todas as camadas", layerCount("todas")) +
     Object.entries(LAYERS).map(([k, v]) => chip("layer", k, v, layerCount(k))).join("");
 
-  const list = byQ.filter((it) => (state.cat === "todas" || it.cat === state.cat) && (state.layer === "todas" || it.camada === state.layer));
-  const filtering = terms.length || state.cat !== "todas" || state.layer !== "todas";
-  const openAll = terms.length > 0 && list.length <= 4;
+  const filtered = pool.filter((it) => inFilters(it));
+  const list = best(filtered).sort((a, b) => b.score - a.score);
+  const maybe = searching ? filtered.filter((it) => !list.includes(it)).sort((a, b) => b.hits - a.hits || b.score - a.score).slice(0, 4) : [];
+  const filteringAny = searching || state.cat !== "todas" || state.layer !== "todas";
 
-  // agrupar por categoria
   let html = "";
-  Object.keys(CATS).forEach((c) => {
-    const grp = list.filter((it) => it.cat === c);
-    if (!grp.length) return;
-    html += `<h2 class="section-title">${CATS[c]}</h2><div class="list">${grp.map((it) => card(it, openAll || (!filtering && it.destaque))).join("")}</div>`;
-  });
-  $("#results").innerHTML = highlight(html, terms);
+  if (searching) {
+    // busca: lista única, do mais parecido para o menos
+    html += `<h2 class="section-title">Resultados para “${esc(state.q.trim())}”</h2><div class="list">${list.map((it, i) => card(it, i === 0 || list.length <= 2)).join("")}</div>`;
+    if (maybe.length) html += `<h2 class="section-title">Talvez também</h2><div class="list">${maybe.map((it) => card(it, false)).join("")}</div>`;
+  } else {
+    // sem busca: agrupado por assunto
+    Object.keys(CATS).forEach((c) => {
+      const grp = list.filter((it) => it.cat === c);
+      if (!grp.length) return;
+      html += `<h2 class="section-title">${CATS[c]}</h2><div class="list">${grp.map((it) => card(it, !filteringAny && it.destaque)).join("")}</div>`;
+    });
+  }
+  document.querySelector(".hero").classList.toggle("hidden", searching);
+  const marks = searching ? [...new Set(terms.flatMap(({ t }) => variants(t)).filter((x) => x.length >= 3 && !x.startsWith("#")))] : [];
+  $("#results").innerHTML = highlight(html, marks);
 
-  $("#count").textContent = `${list.length} de ${ITENS.length} itens`;
+  $("#count").textContent = searching ? `${list.length} resultado${list.length === 1 ? "" : "s"}` : `${list.length} de ${ITENS.length} itens`;
   $("#empty").classList.toggle("hidden", list.length > 0);
 
   // painéis de atalhos: aparecem sem filtro de categoria/camada e conforme a busca
   let anyPanel = false;
   document.querySelectorAll("#extras .panel").forEach((p) => {
     const show = state.cat === "todas" && state.layer === "todas" &&
-      terms.every((t) => norm(p.dataset.search + " " + p.textContent).includes(t));
+      terms.every(({ re }) => re.test(norm(p.dataset.search + " " + p.textContent)));
     p.classList.toggle("hidden", !show);
     anyPanel = anyPanel || show;
   });
