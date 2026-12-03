@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cola Prova Oral</title>
+<meta name="description" content="Onde mexer, como alterar e o que falar na prova oral do projeto Boto Cor de Rosa." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>" />
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #f1f3f6;
+    --border: #e3e6eb;
+    --border-strong: #cdd2da;
+    --text: #14181f;
+    --muted: #5a6372;
+    --faint: #8a93a2;
+    --accent: #d6336c;
+    --accent-soft: #fde8ef;
+    --accent-text: #a61e4d;
+    --ok: #0f8a5f;
+    --ok-soft: #e3f6ee;
+    --warn: #b25e09;
+    --warn-soft: #fff3e0;
+    --code-bg: #12161d;
+    --code-text: #e8ecf2;
+    --del: #ff9aa8;
+    --add: #7ee2b0;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(20, 24, 31, .05), 0 1px 3px rgba(20, 24, 31, .04);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1116; --surface: #161a21; --surface-2: #1d222b; --border: #262c36; --border-strong: #353d4a;
+      --text: #e9edf3; --muted: #a3acba; --faint: #737d8c;
+      --accent: #f06595; --accent-soft: #3a1a26; --accent-text: #f8a5c2;
+      --ok: #3fd08f; --ok-soft: #12291f; --warn: #f0a24a; --warn-soft: #2e2214;
+      --code-bg: #0a0d12; --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1116; --surface: #161a21; --surface-2: #1d222b; --border: #262c36; --border-strong: #353d4a;
+    --text: #e9edf3; --muted: #a3acba; --faint: #737d8c;
+    --accent: #f06595; --accent-soft: #3a1a26; --accent-text: #f8a5c2;
+    --ok: #3fd08f; --ok-soft: #12291f; --warn: #f0a24a; --warn-soft: #2e2214;
+    --code-bg: #0a0d12; --shadow: none;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-padding-top: 150px; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.55; font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+  code { font-family: var(--mono); font-size: .88em; background: var(--surface-2); border: 1px solid var(--border); padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
+
+  /* ---------- Topo ---------- */
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  .top-row { display: flex; align-items: center; gap: 12px; padding: 12px 0 10px; }
+  .brand { display: flex; align-items: baseline; gap: 10px; flex: 1; min-width: 0; }
+  .brand h1 { font-size: 17px; letter-spacing: -.01em; white-space: nowrap; }
+  .brand span { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .icon-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 13px; }
+  .icon-btn:hover { border-color: var(--border-strong); }
+
+  .search-row { display: flex; gap: 8px; padding-bottom: 10px; }
+  .search { position: relative; flex: 1; }
+  .search input {
+    width: 100%; font-size: 15px; padding: 10px 12px 10px 36px; border-radius: 10px;
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); outline: none;
+  }
+  .search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--faint); }
+  .search kbd { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); }
+  kbd { font-family: var(--mono); font-size: 11.5px; background: var(--surface-2); border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; color: var(--muted); white-space: nowrap; }
+
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0; border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    font-size: 13px; font-weight: 600; padding: 5px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  }
+  .chip:hover { color: var(--text); border-color: var(--border-strong); }
+  .chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .chip .n { opacity: .6; font-weight: 500; margin-left: 3px; }
+  .chips.layers .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* ---------- Destaque ---------- */
+  main { padding: 20px 0 80px; }
+  .hero {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 18px; margin-bottom: 18px; display: grid; gap: 10px; box-shadow: var(--shadow);
+  }
+  .formula { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }
+  .step { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; }
+  .step b { color: var(--accent-text); margin-right: 4px; }
+  .arrow { color: var(--faint); }
+  .hero p { color: var(--muted); font-size: 13.5px; }
+
+  .status { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13px; margin: 4px 2px 10px; gap: 8px; flex-wrap: wrap; }
+  .link-btn { background: none; border: none; color: var(--accent-text); font-weight: 600; cursor: pointer; font-size: 13px; }
+
+  /* ---------- Cartões ---------- */
+  .section-title { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); margin: 22px 2px 10px; font-weight: 700; }
+  .list { display: grid; gap: 10px; }
+  details.item {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+  }
+  details.item[open] { border-color: var(--border-strong); }
+  details.item.star { border-left: 4px solid var(--accent); }
+  summary { list-style: none; cursor: pointer; padding: 13px 16px; display: flex; gap: 12px; align-items: flex-start; }
+  summary::-webkit-details-marker { display: none; }
+  .num {
+    flex-shrink: 0; font-family: var(--mono); font-size: 12px; font-weight: 700; min-width: 40px; text-align: center;
+    background: var(--accent-soft); color: var(--accent-text); border-radius: 6px; padding: 3px 6px; margin-top: 1px;
+  }
+  .s-main { flex: 1; min-width: 0; }
+  .s-title { font-weight: 650; font-size: 15px; }
+  .s-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; align-items: center; }
+  .tag { font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+  .tag.layer-front { background: #e7f0ff; color: #1f4fbf; border-color: #cfdfff; }
+  .tag.layer-api { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+  .tag.layer-banco { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+  :root[data-theme="dark"] .tag.layer-front { background: #16233d; color: #8db4ff; border-color: transparent; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tag.layer-front { background: #16233d; color: #8db4ff; border-color: transparent; } }
+  .file { font-family: var(--mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+  .chev { color: var(--faint); transition: transform .15s; margin-top: 3px; flex-shrink: 0; }
+  details[open] .chev { transform: rotate(90deg); }
+
+  .body { padding: 0 16px 16px; display: grid; gap: 12px; border-top: 1px solid var(--border); padding-top: 14px; }
+  .body h4 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); margin-bottom: 6px; }
+  .body p, .body li { font-size: 14px; color: var(--muted); }
+  .body p b, .body li b { color: var(--text); }
+  .body ul { padding-left: 18px; display: grid; gap: 4px; }
+
+  .code { border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+  .code-head { display: flex; justify-content: space-between; align-items: center; background: #1c222c; color: #aab4c3; font-family: var(--mono); font-size: 11.5px; padding: 5px 10px; gap: 8px; }
+  .copy { background: #2d3543; color: #f1f4f8; border: 0; border-radius: 5px; padding: 2px 9px; font-size: 11.5px; cursor: pointer; font-weight: 600; flex-shrink: 0; }
+  .copy:hover { background: #3b4556; }
+  pre { margin: 0; background: var(--code-bg); color: var(--code-text); padding: 10px 12px; overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; }
+  pre .d { color: var(--del); display: block; }
+  pre .a { color: var(--add); display: block; }
+
+  .opts { display: grid; gap: 6px; }
+  .opt { display: flex; gap: 10px; align-items: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; }
+  .opt .lbl { font-size: 13px; color: var(--text); min-width: 0; flex: 0 0 38%; }
+  .opt code { flex: 1; min-width: 0; background: transparent; border: 0; padding: 0; font-size: 12.5px; color: var(--accent-text); }
+  .opt .copy { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); }
+  @media (max-width: 620px) { .opt { flex-wrap: wrap; } .opt .lbl { flex-basis: 100%; } .arrow { display: none; } }
+
+  .say { background: var(--warn-soft); border-left: 3px solid var(--warn); border-radius: 0 8px 8px 0; padding: 10px 12px; font-size: 14px; }
+  .say b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--warn); margin-bottom: 2px; }
+  .prove { background: var(--ok-soft); border-left: 3px solid var(--ok); border-radius: 0 8px 8px 0; padding: 10px 12px; font-size: 14px; }
+  .prove b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ok); margin-bottom: 2px; }
+  .warn { font-size: 13.5px; color: var(--muted); }
+  .warn::before { content: "⚠️ "; }
+
+  mark { background: #ffe58a; color: inherit; border-radius: 2px; padding: 0 1px; }
+  :root[data-theme="dark"] mark { background: #6b5a12; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) mark { background: #6b5a12; } }
+
+  /* Atalhos e checklist */
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+  .panel h3 { font-size: 15px; margin-bottom: 8px; }
+  .kb { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; align-items: center; }
+  .kb:last-child { border-bottom: 0; }
+  .kb span { color: var(--muted); }
+  .kb .keys { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; max-width: 55%; }
+  .check { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; cursor: pointer; align-items: flex-start; }
+  .check:last-child { border-bottom: 0; }
+  .check input { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--ok); flex-shrink: 0; }
+  .check.done span { text-decoration: line-through; color: var(--faint); }
+
+  .empty { text-align: center; padding: 40px 16px; color: var(--muted); background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius); }
+  .hidden { display: none !important; }
+  footer { color: var(--faint); font-size: 12.5px; text-align: center; padding: 20px 16px 40px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <div class="brand">
+        <h1>🎯 Cola da Prova Oral</h1>
+        <span>Boto Cor de Rosa · PWEB N2</span>
+      </div>
+      <button class="icon-btn" id="theme-btn" title="Alternar tema claro/escuro">◐ Tema</button>
+    </div>
+    <div class="search-row">
+      <label class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Buscar: ordenar, cor, botão, useState, 409, toast..." autocomplete="off" aria-label="Buscar" />
+        <kbd>/</kbd>
+      </label>
+    </div>
+    <div class="chips" id="cats" role="toolbar" aria-label="Filtrar por assunto"></div>
+    <div class="chips layers" id="layers" role="toolbar" aria-label="Filtrar por camada"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="formula">
+      <span class="step"><b>1</b>Onde está (arquivo e linha)</span><span class="arrow">→</span>
+      <span class="step"><b>2</b>Por que funciona assim</span><span class="arrow">→</span>
+      <span class="step"><b>3</b>Prova ao vivo</span>
+    </div>
+    <p>No VS Code, aperte <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>F</kbd> e pesquise <code>PROVA ORAL #3</code> (ou o número do cartão) para cair direto no ponto marcado do código. Cada cartão diz o que trocar, como provar e o que falar.</p>
+  </section>
+
+  <div class="status">
+    <span id="count"></span>
+    <span>
+      <button class="link-btn" id="expand">Abrir todos</button> ·
+      <button class="link-btn" id="clear">Limpar filtros</button>
+    </span>
+  </div>
+
+  <div id="results"></div>
+  <div class="empty hidden" id="empty">Nada encontrado. Tente outra palavra (ex.: <b>ordem</b>, <b>vermelho</b>, <b>mensagem</b>) ou <button class="link-btn" onclick="resetAll()">limpe os filtros</button>.</div>
+
+  <div id="extras">
+    <h2 class="section-title">Atalhos e comandos</h2>
+    <div class="grid2">
+      <div class="panel" data-search="atalhos vs code ctrl shift f buscar pesquisar desfazer ctrl z salvar ctrl s ir para linha ctrl g abrir arquivo ctrl p">
+        <h3>VS Code</h3>
+        <div class="kb"><span>Procurar <code>PROVA ORAL</code> em todo o projeto</span><span class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>F</kbd></span></div>
+        <div class="kb"><span>Abrir arquivo pelo nome</span><span class="keys"><kbd>Ctrl</kbd><kbd>P</kbd></span></div>
+        <div class="kb"><span>Ir para a linha</span><span class="keys"><kbd>Ctrl</kbd><kbd>G</kbd></span></div>
+        <div class="kb"><span>Procurar no arquivo aberto</span><span class="keys"><kbd>Ctrl</kbd><kbd>F</kbd></span></div>
+        <div class="kb"><span>Salvar (o site atualiza sozinho)</span><span class="keys"><kbd>Ctrl</kbd><kbd>S</kbd></span></div>
+        <div class="kb"><span>Desfazer a alteração</span><span class="keys"><kbd>Ctrl</kbd><kbd>Z</kbd></span></div>
+        <div class="kb"><span>Comentar / descomentar linha</span><span class="keys"><kbd>Ctrl</kbd><kbd>;</kbd> ou <kbd>Ctrl</kbd><kbd>/</kbd></span></div>
+      </div>
+      <div class="panel" data-search="atalhos navegador f5 recarregar f12 devtools network rede">
+        <h3>Navegador</h3>
+        <div class="kb"><span>Recarregar a página</span><span class="keys"><kbd>F5</kbd></span></div>
+        <div class="kb"><span>DevTools (aba <b>Network</b> prova se o pedido saiu)</span><span class="keys"><kbd>F12</kbd></span></div>
+        <div class="kb"><span>Site</span><span class="keys"><code>localhost:5173</code></span></div>
+        <div class="kb"><span>Documentação da API (Scalar)</span><span class="keys"><code>localhost:3333/api/docs</code></span></div>
+        <div class="kb"><span>JSON cru dos empréstimos</span><span class="keys"><code>localhost:3333/api/emprestimos</code></span></div>
+      </div>
+      <div class="panel" data-search="atalhos comandos terminal bun install run dev banco popular resetar git checkout">
+        <h3>Terminal</h3>
+        <div class="kb"><span>Instalar (só na 1ª vez)</span><span class="keys"><code>bun install</code></span></div>
+        <div class="kb"><span>Subir site + API</span><span class="keys"><code>bun run dev</code></span></div>
+        <div class="kb"><span>Resetar os dados de exemplo</span><span class="keys"><code>bun run banco:popular</code></span></div>
+        <div class="kb"><span>Desfazer tudo que foi alterado</span><span class="keys"><code>git checkout -- .</code></span></div>
+      </div>
+      <div class="panel" data-search="checklist antes da chamada preparar">
+        <h3>Checklist antes da chamada</h3>
+        <label class="check"><input type="checkbox" /><span><code>bun run dev</code> rodando sem erros</span></label>
+        <label class="check"><input type="checkbox" /><span>Abas abertas: site e <code>/api/docs</code></span></label>
+        <label class="check"><input type="checkbox" /><span>Abertos no editor: <code>PaginaEmprestimos.tsx</code>, <code>FormularioRetirada.tsx</code>, <code>FormularioDevolucao.tsx</code>, <code>rotas/emprestimos.ts</code></span></label>
+        <label class="check"><input type="checkbox" /><span>F12 › Network aberto</span></label>
+        <label class="check"><input type="checkbox" /><span>Saber resetar: <code>bun run banco:popular</code></span></label>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>Pesquise <code>PROVA ORAL</code> no código para achar cada marcação. Depois de cada alteração, volte com <kbd>Ctrl</kbd><kbd>Z</kbd>.</footer>
+
+<script>
+/* ======================================================================
+   DADOS — cada item é um cartão. Campos:
+   n, titulo, cat, camada, arquivo, onde, pedido, antes, depois, opcoes[[rotulo, codigo]],
+   explica[], prova, fala, aviso, destaque, palavras
+   ====================================================================== */
+const CATS = {
+  ordenacao: "Ordenação", textos: "Textos", cores: "Cores e estilo", confirmacao: "Confirmação",
+  mensagens: "Mensagens e avisos", valores: "Valor inicial", busca: "Busca e filtro",
+  tabela: "Tabela e lista", regras: "Regras de negócio", armadilha: "Perguntas-armadilha"
+};
+const LAYERS = { front: "Frontend (React)", api: "API (Bun)", banco: "Banco (SQLite)" };
+
+const P = "apps/web/src/paginas/emprestimos/";
+const ITENS = [
+  {
+    n: "3", destaque: true, cat: "ordenacao", camada: "api",
+    titulo: "Ordenar os empréstimos por outra coisa (data, leitor, título...)",
+    arquivo: "apps/api/src/rotas/emprestimos.ts", onde: "função listar, linha do ORDER BY",
+    pedido: "“E se eu quiser mudar a ordem da data para outra coisa? Como mexe?”",
+    explica: [
+      "Quem ordena é o <b>próprio banco (SQLite)</b>, na linha do <code>ORDER BY</code>. Basta trocar a coluna.",
+      "<code>ASC</code> = crescente (A→Z, antigo→novo). <code>DESC</code> = decrescente.",
+      "<code>e.</code> = tabela <b>emprestimos</b>, <code>x.</code> = tabela <b>exemplares</b> (por causa do <code>JOIN</code>), então dá para ordenar por colunas das duas."
+    ],
+    antes: 'sql = sql + " ORDER BY e.data_retirada DESC, e.id DESC";',
+    depois: 'sql = sql + " ORDER BY e.nome_leitor ASC";',
+    opcoes: [
+      ["Data: mais ANTIGOS primeiro", 'sql = sql + " ORDER BY e.data_retirada ASC, e.id ASC";'],
+      ["Nome do leitor A→Z", 'sql = sql + " ORDER BY e.nome_leitor ASC";'],
+      ["Nome do leitor Z→A", 'sql = sql + " ORDER BY e.nome_leitor DESC";'],
+      ["Título do livro A→Z", 'sql = sql + " ORDER BY x.titulo ASC";'],
+      ["Autor A→Z", 'sql = sql + " ORDER BY x.autor ASC";'],
+      ["Código do exemplar (B001, B002…)", 'sql = sql + " ORDER BY x.codigo ASC";'],
+      ["Data de devolução (mais nova)", 'sql = sql + " ORDER BY e.data_devolucao DESC";'],
+      ["Ordem de cadastro (id)", 'sql = sql + " ORDER BY e.id ASC";'],
+      ["Em aberto primeiro, depois data", 'sql = sql + " ORDER BY e.data_devolucao IS NOT NULL, e.data_retirada DESC";'],
+      ["Dois critérios: leitor, depois data", 'sql = sql + " ORDER BY e.nome_leitor ASC, e.data_retirada DESC";'],
+      ["Leitor ignorando maiúsculas", 'sql = sql + " ORDER BY e.nome_leitor COLLATE NOCASE ASC";']
+    ],
+    aviso: "O ORDER BY fica sempre NO FINAL do SQL (depois do WHERE do filtro), e a string começa com espaço (\" ORDER BY...\").",
+    prova: "Salve, dê F5 em localhost:5173 ou abra localhost:3333/api/emprestimos e mostre a nova ordem.",
+    fala: "Coloquei o ORDER BY na query para o próprio SQLite entregar os dados já ordenados; o React só exibe na ordem em que chegam.",
+    palavras: "ordem ordenar classificar sort asc desc crescente decrescente alfabetica nome titulo autor"
+  },
+  {
+    n: "3B", cat: "ordenacao", camada: "front",
+    titulo: "Ordenar na tela (React) em vez do banco",
+    arquivo: P + "PaginaEmprestimos.tsx", onde: "logo abaixo de emprestimosFiltrados",
+    pedido: "“E se eu quisesse ordenar no frontend?”",
+    explica: [
+      "Descomente o bloco <code>emprestimosOrdenados</code> e, na tabela, troque <code>emprestimosFiltrados.map</code> por <code>emprestimosOrdenados.map</code>.",
+      "<code>[...lista]</code> faz uma <b>cópia</b>: o <code>sort</code> não pode mexer direto no estado do React."
+    ],
+    depois: "const emprestimosOrdenados = [...emprestimosFiltrados].sort((a, b) =>\n  a.nome_leitor.localeCompare(b.nome_leitor)\n);",
+    opcoes: [
+      ["Leitor A→Z", "a.nome_leitor.localeCompare(b.nome_leitor)"],
+      ["Leitor Z→A", "b.nome_leitor.localeCompare(a.nome_leitor)"],
+      ["Título A→Z", "a.exemplar_titulo.localeCompare(b.exemplar_titulo)"],
+      ["Data: antigo→novo", "a.data_retirada.localeCompare(b.data_retirada)"]
+    ],
+    fala: "localeCompare compara textos respeitando acentos; inverter a e b inverte a ordem.",
+    palavras: "sort localecompare ordenar react frontend"
+  },
+  {
+    n: "3C", cat: "ordenacao", camada: "api",
+    titulo: "Ordenar a tela de Exemplares",
+    arquivo: "apps/api/src/rotas/exemplares.ts", onde: "constante SQL_EXEMPLARES",
+    explica: ["A lista de exemplares vem ordenada por <code>ORDER BY x.codigo</code>. Troque a linha.", "<code>disponivel</code> é o apelido (AS) da coluna calculada pelo <code>NOT EXISTS</code>."],
+    antes: "ORDER BY x.codigo",
+    opcoes: [
+      ["Título A→Z", "ORDER BY x.titulo ASC"],
+      ["Autor, depois título", "ORDER BY x.autor ASC, x.titulo"],
+      ["Código de trás pra frente", "ORDER BY x.codigo DESC"],
+      ["DISPONÍVEIS primeiro", "ORDER BY disponivel DESC, x.codigo"],
+      ["EMPRESTADOS primeiro", "ORDER BY disponivel ASC, x.codigo"]
+    ],
+    prova: "F5 em localhost:5173/exemplares ou abra localhost:3333/api/exemplares.",
+    palavras: "exemplares livros disponiveis primeiro ordem"
+  },
+  {
+    n: "1", cat: "textos", camada: "front",
+    titulo: "Trocar o texto do botão “Nova retirada”",
+    arquivo: P + "PaginaEmprestimos.tsx", onde: "componente CabecalhoPagina (topo da página)",
+    pedido: "“Troque o texto do botão Nova retirada para Registrar empréstimo.”",
+    antes: "<Button onClick={() => setRetiradaAberta(true)}>\n  <Plus /> Nova retirada\n</Button>",
+    depois: "<Button onClick={() => setRetiradaAberta(true)}>\n  <Plus /> Registrar empréstimo\n</Button>",
+    explica: [
+      "Título/descrição da página: <code>titulo=\"...\"</code> e <code>descricao=\"...\"</code> do <code>CabecalhoPagina</code>.",
+      "Ícone: <code>&lt;Plus /&gt;</code> vem do <b>lucide-react</b>. Para trocar (ex.: <code>&lt;BookPlus /&gt;</code>), acrescente o nome no <code>import { ... } from \"lucide-react\"</code>."
+    ],
+    prova: "Salve: o Vite atualiza sozinho (Hot Reload). Mostre o botão no canto superior direito.",
+    fala: "O cabeçalho fica em PaginaEmprestimos.tsx, no componente CabecalhoPagina, que recebe o botão como children. Troquei o texto dentro do Button e o Vite refletiu na hora.",
+    palavras: "texto botao nova retirada label titulo icone"
+  },
+  {
+    n: "1B", cat: "textos", camada: "front",
+    titulo: "Título e subtítulo do modal de retirada",
+    arquivo: P + "FormularioRetirada.tsx", onde: "DialogTitle / DialogDescription",
+    antes: "<DialogTitle>Nova retirada</DialogTitle>",
+    depois: "<DialogTitle>Registrar empréstimo</DialogTitle>",
+    palavras: "modal janela dialog titulo"
+  },
+  {
+    n: "2", cat: "cores", camada: "front",
+    titulo: "Deixar o botão “Registrar devolução” vermelho (ou outra cor)",
+    arquivo: P + "PaginaEmprestimos.tsx", onde: "célula de ação da tabela",
+    pedido: "“Deixe o botão Registrar devolução vermelho.”",
+    antes: '<Button variant="outline" size="sm" onClick={() => setEmDevolucao(e)}>',
+    depois: '<Button variant="destructive" size="sm" onClick={() => setEmDevolucao(e)}>',
+    opcoes: [
+      ["Vermelho (fundo claro)", 'variant="destructive"'],
+      ["Vermelho FORTE (fundo vermelho, texto branco)", 'className="bg-red-600 text-white hover:bg-red-700"'],
+      ["Verde forte", 'className="bg-emerald-600 text-white hover:bg-emerald-700"'],
+      ["Azul forte", 'className="bg-blue-600 text-white hover:bg-blue-700"'],
+      ["Escuro (cor primária)", 'variant="default"'],
+      ["Cinza", 'variant="secondary"'],
+      ["Sem fundo", 'variant="ghost"'],
+      ["Tamanho maior", 'size="lg"']
+    ],
+    explica: ["As variantes ficam em <code>src/components/ui/button.tsx</code> (shadcn/ui).", "As classes <code>bg-red-600</code> etc. são do <b>Tailwind</b>: cor-intensidade (red-500, blue-600...)."],
+    prova: "Salve e mostre na tabela que todos os botões ‘Registrar devolução’ mudaram de cor.",
+    fala: "Usamos o Button do shadcn/ui, que já tem a variante semântica destructive, aplicando os tokens de cor vermelha do tema definidos em index.css.",
+    palavras: "cor vermelho verde azul variant destructive tailwind estilo"
+  },
+  {
+    n: "2B", cat: "cores", camada: "front",
+    titulo: "Cor/texto do botão “Confirmar devolução” do modal",
+    arquivo: P + "FormularioDevolucao.tsx", onde: "DialogFooter",
+    antes: '<Button type="submit" disabled={enviando}>',
+    depois: '<Button type="submit" variant="destructive" disabled={enviando}>',
+    palavras: "confirmar devolucao modal botao cor"
+  },
+  {
+    n: "4", cat: "confirmacao", camada: "front",
+    titulo: "Pedir confirmação antes de registrar a devolução (window.confirm)",
+    arquivo: P + "FormularioDevolucao.tsx", onde: "função aoEnviar — já está escrito, só descomentar",
+    pedido: "“Peça confirmação antes de registrar a devolução.”",
+    explica: ["Fica <b>depois</b> da validação do campo e <b>antes</b> do <code>setEnviando</code> e do <code>registrarDevolucao</code> (que faz o fetch).", "Se cancelar, o <code>return</code> sai da função e nenhum pedido vai para a API."],
+    antes: "// const confirmou = window.confirm(`Confirma a devolução do exemplar ${emprestimo.exemplar_codigo}?`);\n// if (!confirmou) return;",
+    depois: "const confirmou = window.confirm(`Confirma a devolução do exemplar ${emprestimo.exemplar_codigo}?`);\nif (!confirmou) return;",
+    prova: "F12 › Network. Clique ‘Confirmar devolução’ › Cancelar: nenhum PUT aparece. Depois › OK: aparece o PUT /api/emprestimos/:id/devolucao e o aviso verde.",
+    fala: "O window.confirm interrompe a execução antes do fetch se o usuário cancelar; ao confirmar, o toast.success só roda depois que a API responde.",
+    palavras: "confirm confirmacao alerta perguntar tem certeza cancelar"
+  },
+  {
+    n: "4B", cat: "confirmacao", camada: "front",
+    titulo: "Confirmação antes de registrar a retirada",
+    arquivo: P + "FormularioRetirada.tsx", onde: "função aoEnviar — descomentar",
+    depois: "if (!window.confirm(`Confirma a retirada para ${dados.nome_leitor}?`)) return;",
+    palavras: "confirm retirada emprestimo"
+  },
+  {
+    n: "5", cat: "mensagens", camada: "api",
+    titulo: "Mudar a mensagem de “campo obrigatório” (vem da API)",
+    arquivo: "apps/api/src/rotas/ajudantes.ts", onde: "função verificarObrigatorios",
+    antes: 'return `O campo "${campo}" é obrigatório.`;',
+    depois: 'return `Preencha o campo "${campo}" antes de continuar.`;',
+    explica: ["Vale para a retirada <b>e</b> a devolução (as duas rotas usam esta função).", "Pela tela, o formulário barra antes (#5B), então para ver a mensagem da API use o Scalar."],
+    prova: "localhost:3333/api/docs › POST /api/emprestimos com { \"exemplar_id\": 1, \"data_retirada\": \"2026-11-19\" } (sem nome_leitor) › resposta 400 com a mensagem nova.",
+    fala: "As rotas usam a função utilitária verificarObrigatorios; quando um campo vem vazio ela retorna a mensagem que a função erro() devolve com status 400.",
+    palavras: "mensagem erro obrigatorio vazio 400 validacao"
+  },
+  {
+    n: "5B", cat: "mensagens", camada: "front",
+    titulo: "Validação e mensagem na tela (antes de chamar a API)",
+    arquivo: P + "FormularioRetirada.tsx", onde: "função aoEnviar, toast.error",
+    explica: ["Mensagem: troque o texto do <code>toast.error</code>.", "A API valida de novo; a tela só avisa mais rápido."],
+    depois: 'if (dados.nome_leitor.trim().length < 3) {\n  toast.error("O nome precisa ter pelo menos 3 letras.");\n  return;\n}',
+    palavras: "validacao nome minimo letras toast error"
+  },
+  {
+    n: "6", cat: "mensagens", camada: "front",
+    titulo: "Mensagem de lista vazia",
+    arquivo: P + "PaginaEmprestimos.tsx", onde: "constante LISTA_VAZIA (topo do arquivo)",
+    antes: 'todas: "Nenhum empréstimo encontrado.",',
+    depois: 'todas: "Nenhum empréstimo cadastrado por aqui!",',
+    explica: ["Cada chave (<code>todas</code>, <code>aberto</code>, <code>devolvido</code>) é a mensagem de um filtro.", "Busca sem resultado usa <b>outra</b> mensagem: “Nenhum empréstimo corresponde à busca.”"],
+    fala: "As mensagens ficam centralizadas em LISTA_VAZIA, indexadas pelo estado situacao, e aparecem na tabela quando emprestimosFiltrados.length === 0.",
+    palavras: "lista vazia nenhum encontrado mensagem"
+  },
+  {
+    n: "7", cat: "mensagens", camada: "front",
+    titulo: "Aviso verde de sucesso depois da devolução (toast)",
+    arquivo: P + "FormularioDevolucao.tsx", onde: "dentro do try de aoEnviar",
+    antes: "toast.success(`Devolução registrada: ${emprestimo.exemplar_codigo} está disponível de novo.`);",
+    depois: "toast.success(`Sucesso! O livro ${emprestimo.exemplar_titulo} foi devolvido.`);",
+    opcoes: [
+      ["Verde (sucesso)", 'toast.success("...")'],
+      ["Vermelho (erro)", 'toast.error("...")'],
+      ["Amarelo (atenção)", 'toast.warning("...")'],
+      ["Azul (informação)", 'toast.info("...")']
+    ],
+    explica: ["<code>${...}</code> insere valores: <code>exemplar_codigo</code>, <code>exemplar_titulo</code>, <code>nome_leitor</code>.", "Só aparece se deu certo: está <b>depois do await</b>, dentro do <code>try</code>. Se a API recusar, vai para o <code>catch</code>."],
+    fala: "Usamos a biblioteca Sonner. O toast.success fica logo após o await registrarDevolucao; se a API recusar, o fluxo vai para o catch e o aviso não aparece.",
+    palavras: "toast aviso sucesso verde sonner notificacao"
+  },
+  {
+    n: "7B", cat: "mensagens", camada: "front",
+    titulo: "Aviso verde da retirada",
+    arquivo: P + "FormularioRetirada.tsx", onde: "dentro do try de aoEnviar",
+    antes: "toast.success(`Retirada registrada: ${emprestimo.exemplar_codigo} com ${emprestimo.nome_leitor}.`);",
+    palavras: "toast retirada sucesso"
+  },
+  {
+    n: "8", cat: "valores", camada: "front",
+    titulo: "Filtro da tela começar em “Em aberto” (useState)",
+    arquivo: P + "PaginaEmprestimos.tsx", onde: "hook useState de situacao",
+    antes: "const [situacao, setSituacao] = useState<SituacaoEmprestimo | typeof TODAS>(TODAS);",
+    depois: 'const [situacao, setSituacao] = useState<SituacaoEmprestimo | typeof TODAS>("aberto");',
+    opcoes: [["Em aberto", '("aberto")'], ["Devolvidos", '("devolvido")'], ["Todas", "(TODAS)"], ["Busca já preenchida", 'const [busca, setBusca] = useState("Ana");']],
+    prova: "F5: o seletor já abre em ‘Em aberto’ e o F12 › Network mostra GET /api/emprestimos?situacao=aberto.",
+    fala: "O argumento do useState é o valor da primeira renderização; como o useEffect depende de [situacao], a primeira busca já sai filtrada.",
+    palavras: "usestate valor inicial padrao filtro aberto estado"
+  },
+  {
+    n: "8B", cat: "valores", camada: "front",
+    titulo: "Data inicial do formulário de devolução",
+    arquivo: P + "FormularioDevolucao.tsx", onde: "useState(hoje())",
+    antes: "const [dataDevolucao, setDataDevolucao] = useState(hoje());",
+    opcoes: [["Começar vazio", 'useState("")'], ["Começar na data da retirada", "useState(emprestimo.data_retirada)"]],
+    palavras: "data inicial devolucao hoje"
+  },
+  {
+    n: "8C", cat: "valores", camada: "front",
+    titulo: "Valores iniciais do formulário de retirada",
+    arquivo: P + "FormularioRetirada.tsx", onde: "useState<NovoEmprestimo>({...})",
+    opcoes: [["Nome já preenchido", 'nome_leitor: "Ana Souza",'], ["Data vazia", 'data_retirada: "",'], ["Exemplar 1 já selecionado", "exemplar_id: 1,"]],
+    palavras: "valor inicial retirada nome data exemplar"
+  },
+  {
+    n: "9", cat: "regras", camada: "api",
+    titulo: "Regra “um empréstimo aberto por vez” (erro 409)",
+    arquivo: "apps/api/src/rotas/emprestimos.ts", onde: "função criar, passo 4",
+    explica: ["Consulta <code>WHERE exemplar_id = ? AND data_devolucao IS NULL</code>. Se achar, devolve <b>409 Conflict</b> dizendo com quem está.", "Para mudar a mensagem: edite o texto do <code>erro(...)</code>."],
+    prova: "Em ‘Nova retirada’, escolha um livro marcado ‘(emprestado)’: aparece o aviso vermelho.",
+    palavras: "409 conflito emprestado duplicado regra"
+  },
+  {
+    n: "10", cat: "mensagens", camada: "api",
+    titulo: "Mudar mensagens de erro ou o status HTTP da API",
+    arquivo: "apps/api/src/rotas/emprestimos.ts", onde: "cada return erro('...') da função criar/devolver",
+    explica: ["Cada <code>return erro(\"...\")</code> é uma mensagem do aviso vermelho da tela.", "O 2º parâmetro é o status (sem nada = 400).", "Para <b>permitir data futura</b>: apague o <code>if</code> do <code>dataEstaNoFuturo</code>."],
+    depois: 'return erro("A data de retirada não pode estar no futuro.", 422);',
+    prova: "localhost:3333/api/docs (Scalar) › POST /api/emprestimos.",
+    palavras: "erro status http 400 404 422 mensagem api futuro"
+  },
+  {
+    n: "11", cat: "regras", camada: "api",
+    titulo: "Nova regra: prazo máximo de 14 dias",
+    arquivo: "apps/api/src/rotas/emprestimos.ts", onde: "função devolver, antes do UPDATE",
+    depois: "const dias = (Date.parse(dados.data_devolucao) - Date.parse(emprestimo.data_retirada)) / 86400000;\nif (dias > 14) {\n  return erro(`Devolução com atraso: ${dias} dias (máximo 14).`);\n}",
+    explica: ["Se for só um <b>aviso</b> e não um bloqueio, faça na tela com <code>toast.warning</code>."],
+    palavras: "prazo dias atraso multa limite regra nova"
+  },
+  {
+    n: "11B", cat: "regras", camada: "api",
+    titulo: "Mudar uma regra de data",
+    arquivo: "apps/api/src/regras/emprestimos.ts", onde: "devolucaoEhValida / dataEstaNoFuturo",
+    explica: ["Datas são texto <code>AAAA-MM-DD</code>: nesse formato, comparar texto = comparar data.", "Devolução só <b>depois</b> (não no mesmo dia): troque <code>&gt;=</code> por <code>&gt;</code>."],
+    antes: "return dataDevolucao >= dataRetirada;",
+    depois: "return dataDevolucao > dataRetirada;",
+    aviso: "O CHECK do banco (criar-tabelas.ts) continua exigindo >=. Para a regra ser igual nos dois lugares, ajuste lá também.",
+    palavras: "data regra maior igual futuro comparar"
+  },
+  {
+    n: "12", cat: "busca", camada: "api",
+    titulo: "Filtro por situação (feito no servidor)",
+    arquivo: "apps/api/src/rotas/emprestimos.ts", onde: "função listar, if (situacao)",
+    explica: ["A tela manda <code>?situacao=aberto</code> e a API vira <code>WHERE e.data_devolucao IS NULL</code>.", "Filtro novo (ex.: <code>?leitor=Ana</code>): use <code>LIKE ?</code> passando <code>`%${leitor}%`</code> no <code>.all(...)</code>; nunca cole texto do usuário no SQL (SQL Injection). Se já tiver WHERE, use AND."],
+    palavras: "filtro situacao where query string sql injection like"
+  },
+  {
+    n: "12B", cat: "busca", camada: "front",
+    titulo: "Opções do seletor de situação",
+    arquivo: P + "PaginaEmprestimos.tsx", onde: "<SelectContent>",
+    explica: ["O texto entre as tags é o que aparece; o <code>value</code> vai para a API.", "Para mudar a ordem, troque as linhas de lugar. <b>Não</b> mude os <code>value</code>: a API só aceita aberto/devolvido."],
+    antes: '<SelectItem value="aberto">Em aberto</SelectItem>',
+    depois: '<SelectItem value="aberto">Ainda com o leitor</SelectItem>',
+    palavras: "select opcoes dropdown seletor"
+  },
+  {
+    n: "13", cat: "busca", camada: "front",
+    titulo: "Campos da busca (filtra na tela)",
+    arquivo: P + "PaginaEmprestimos.tsx", onde: "constante emprestimosFiltrados",
+    explica: ["Cada linha com <code>||</code> (OU) é um campo pesquisado.", "<code>normalizar()</code> tira acentos e deixa minúsculo."],
+    opcoes: [["Buscar também pelo autor", "|| normalizar(e.exemplar_autor).includes(termo)"], ["Buscar só pelo leitor", "(e) => normalizar(e.nome_leitor).includes(termo)"]],
+    palavras: "busca pesquisa filtro autor leitor includes"
+  },
+  {
+    n: "13B", cat: "textos", camada: "front",
+    titulo: "Texto de dica (placeholder) da busca",
+    arquivo: P + "PaginaEmprestimos.tsx", onde: "<Input placeholder=...>",
+    antes: 'placeholder="Buscar por título, código ou leitor..."',
+    depois: 'placeholder="Buscar por título, autor, código ou leitor..."',
+    palavras: "placeholder dica busca"
+  },
+  {
+    n: "13C", cat: "busca", camada: "front",
+    titulo: "Busca de exemplares / mostrar só disponíveis",
+    arquivo: "apps/web/src/paginas/exemplares/PaginaExemplares.tsx", onde: "constante exemplaresFiltrados",
+    depois: ".filter((x) => x.disponivel)",
+    explica: ["Acrescente <code>.filter((x) =&gt; x.disponivel)</code> no final para mostrar só os disponíveis."],
+    palavras: "exemplares disponiveis filtro busca"
+  },
+  {
+    n: "14", cat: "armadilha", camada: "banco",
+    titulo: "Por que a regra está na API E no banco?",
+    arquivo: "apps/api/src/banco/criar-tabelas.ts", onde: "índice um_emprestimo_aberto_por_exemplar",
+    explica: ["<b>API</b>: confere antes e devolve mensagem humana (“já está emprestado para Fulano desde...”) com 409.", "<b>Banco</b>: o índice único parcial <code>WHERE data_devolucao IS NULL</code> garante a regra mesmo com dois pedidos ao mesmo tempo (condição de corrida) ou inserção direta por SQL.", "Mesmo raciocínio para o <code>CHECK (data_devolucao &gt;= data_retirada)</code>."],
+    aviso: "Mudanças nas tabelas só valem num banco novo (IF NOT EXISTS): pare a API, apague apps/api/biblioteca.sqlite e rode bun run banco:popular.",
+    palavras: "indice unique parcial check corrida integridade banco"
+  },
+  {
+    n: "15", cat: "armadilha", camada: "api",
+    titulo: "Como a tela sabe se o livro está Disponível?",
+    arquivo: "apps/api/src/rotas/exemplares.ts", onde: "SQL_EXEMPLARES (NOT EXISTS)",
+    explica: ["Não existe coluna <code>disponivel</code>: é calculada pelo <code>NOT EXISTS</code> (há empréstimo desse exemplar sem devolução?).", "O SQLite devolve 1/0 e a rota converte para true/false (<code>linha.disponivel === 1</code>)."],
+    palavras: "disponivel not exists subconsulta booleano"
+  },
+  {
+    n: "16", cat: "armadilha", camada: "api",
+    titulo: "Onde fica a coluna “situacao” no banco?",
+    arquivo: "apps/api/src/regras/emprestimos.ts", onde: "função calcularSituacao",
+    explica: ["<b>Não existe</b>. É calculada: <code>data_devolucao</code> null → “aberto”; preenchida → “devolvido”.", "Vantagem: impossível ficar inconsistente."],
+    palavras: "situacao coluna calculada aberto devolvido"
+  },
+  {
+    n: "T", cat: "armadilha", camada: "front",
+    titulo: "Para que serve a pasta packages/tipos?",
+    arquivo: "packages/tipos/index.ts", onde: "tipos Emprestimo, EmprestimoDetalhado, NovoEmprestimo",
+    explica: ["É o contrato TypeScript compartilhado entre <code>apps/api</code> e <code>apps/web</code>. Se mudar um campo, o compilador acusa nas duas pontas."],
+    palavras: "tipos typescript monorepo contrato packages"
+  },
+  {
+    n: "19", cat: "armadilha", camada: "front",
+    titulo: "Por que o Select de retirada mostra livros emprestados?",
+    arquivo: P + "FormularioRetirada.tsx", onde: "<SelectContent> com exemplares.map",
+    explica: ["De propósito: quem decide é a API (responde 409 e aparece o aviso vermelho)."],
+    opcoes: [["Esconder os emprestados", "exemplares.filter((x) => x.disponivel).map"], ["Mostrar o autor na opção", "{exemplar.codigo} · {exemplar.titulo} — {exemplar.autor}"]],
+    palavras: "select exemplares emprestado esconder"
+  },
+  {
+    n: "17", cat: "textos", camada: "front",
+    titulo: "Contador “X empréstimos”",
+    arquivo: P + "PaginaEmprestimos.tsx", onde: "<p className=\"ml-auto ...\">",
+    explica: ["O <code>? :</code> escolhe singular ou plural. Troque “empréstimo”/“empréstimos” por “registro”/“registros”."],
+    palavras: "contador quantidade plural singular"
+  },
+  {
+    n: "18", cat: "tabela", camada: "front",
+    titulo: "Renomear, reordenar, esconder ou criar coluna da tabela",
+    arquivo: P + "PaginaEmprestimos.tsx", onde: "<TableHeader> e <TableCell>",
+    explica: [
+      "<b>Renomear</b>: troque o texto do <code>&lt;TableHead&gt;</code> (ex.: “Leitor” → “Aluno”).",
+      "<b>Reordenar</b>: mude a ordem dos <code>&lt;TableHead&gt;</code> e, na <b>mesma ordem</b>, dos <code>&lt;TableCell&gt;</code>.",
+      "<b>Esconder</b>: apague o <code>TableHead</code> e o <code>TableCell</code> correspondente e diminua o <code>colSpan={7}</code>.",
+      "<b>Nova coluna</b>: <code>&lt;TableHead&gt;Autor&lt;/TableHead&gt;</code> + <code>&lt;TableCell&gt;{e.exemplar_autor}&lt;/TableCell&gt;</code> e aumente o colSpan."
+    ],
+    palavras: "coluna tabela cabecalho renomear esconder nova"
+  },
+  {
+    n: "20", cat: "cores", camada: "front",
+    titulo: "Cores/textos do selo Disponível / Emprestado",
+    arquivo: "apps/web/src/paginas/exemplares/PaginaExemplares.tsx", onde: "Badge dentro da tabela",
+    antes: 'className="border-amber-200 bg-amber-50 text-amber-700"',
+    depois: 'className="border-red-200 bg-red-50 text-red-700"',
+    explica: ["Padrão Tailwind: <code>border-COR-200 bg-COR-50 text-COR-700</code>."],
+    palavras: "selo badge disponivel emprestado cor"
+  },
+  {
+    n: "21", cat: "cores", camada: "front",
+    titulo: "Selo “Em aberto” / “Devolvido” da tabela",
+    arquivo: "apps/web/src/components/SeloSituacao.tsx", onde: "constante APARENCIA",
+    antes: 'aberto: { texto: "Em aberto", classes: "bg-amber-50 text-amber-700 border-amber-200" },',
+    depois: 'aberto: { texto: "Emprestado", classes: "bg-red-50 text-red-700 border-red-200" },',
+    palavras: "selo badge situacao cor aberto devolvido"
+  },
+  {
+    n: "22", cat: "textos", camada: "front",
+    titulo: "Menu lateral (nomes, ordem, ícones)",
+    arquivo: "apps/web/src/components/Layout.tsx", onde: "constante ITENS_MENU",
+    antes: '{ endereco: "/", texto: "Empréstimos", icone: BookOpen },',
+    depois: '{ endereco: "/", texto: "Retiradas", icone: BookOpen },',
+    explica: ["Ordem: troque as linhas de lugar. Ícone: outro do lucide-react (importe no topo)."],
+    palavras: "menu lateral navegacao sidebar"
+  },
+  {
+    n: "23", cat: "mensagens", camada: "front",
+    titulo: "De onde vem o aviso vermelho de erro?",
+    arquivo: "apps/web/src/servicos/api.ts", onde: "função requisicao, if (!resposta.ok)",
+    explica: ["Toda resposta de erro (400, 404, 409...) cai aqui e o <code>toast.error</code> mostra o campo <code>erro</code> do JSON.", "Por isso basta mudar a mensagem na API que a tela mostra."],
+    depois: 'toast.error("Atenção: " + mensagem);',
+    palavras: "fetch erro toast vermelho api servico"
+  }
+];
+
+/* ======================================================================
+   RENDERIZAÇÃO E FILTROS
+   ====================================================================== */
+const state = { q: "", cat: "todas", layer: "todas" };
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const norm = (s) => String(s).normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+const strip = (s) => String(s).replace(/<[^>]+>/g, " ");
+
+ITENS.forEach((it) => {
+  it._text = norm([it.n, "#" + it.n, it.titulo, it.arquivo, it.onde, it.pedido, it.antes, it.depois,
+    (it.opcoes || []).flat().join(" "), strip((it.explica || []).join(" ")), it.prova, it.fala, it.aviso,
+    it.palavras, CATS[it.cat], LAYERS[it.camada]].filter(Boolean).join(" "));
+});
+
+function highlight(html, terms) {
+  if (!terms.length) return html;
+  // destaca apenas fora das tags
+  return html.replace(/(^|>)([^<]+)/g, (m, a, text) => {
+    let out = text;
+    const n = norm(text);
+    const ranges = [];
+    terms.forEach((t) => {
+      let i = n.indexOf(t);
+      while (i !== -1 && t) { ranges.push([i, i + t.length]); i = n.indexOf(t, i + t.length); }
+    });
+    const ents = []; let em; const er = /&[a-z#0-9]+;/gi;
+    while ((em = er.exec(text))) ents.push([em.index, em.index + em[0].length]);
+    for (let k = ranges.length - 1; k >= 0; k--) {
+      if (ents.some(([s, e]) => ranges[k][0] < e && ranges[k][1] > s)) ranges.splice(k, 1);
+    }
+    if (!ranges.length) return m;
+    ranges.sort((x, y) => x[0] - y[0]);
+    let res = "", last = 0;
+    ranges.forEach(([s, e]) => { if (s < last) return; res += text.slice(last, s) + "<mark>" + text.slice(s, e) + "</mark>"; last = e; });
+    return a + res + text.slice(last);
+  });
+}
+
+function codeBlock(label, code, kind) {
+  const lines = code.split("\n").map((l) => `<span class="${kind}">${kind === "d" ? "- " : kind === "a" ? "+ " : ""}${esc(l)}</span>`).join("");
+  return `<div class="code"><div class="code-head"><span>${label}</span><button class="copy" data-copy="${esc(code)}">Copiar</button></div><pre>${lines}</pre></div>`;
+}
+
+function card(it, open) {
+  const parts = [];
+  if (it.pedido) parts.push(`<p><b>O professor pede:</b> ${esc(it.pedido)}</p>`);
+  if (it.explica) parts.push(`<div><h4>Como funciona</h4><ul>${it.explica.map((e) => `<li>${e}</li>`).join("")}</ul></div>`);
+  if (it.antes || it.depois) {
+    parts.push(`<div class="grid2">${it.antes ? codeBlock("Antes", it.antes, "d") : ""}${it.depois ? codeBlock("Depois", it.depois, "a") : ""}</div>`);
+  }
+  if (it.opcoes) {
+    parts.push(`<div><h4>Opções prontas para copiar</h4><div class="opts">${it.opcoes.map(([l, c]) =>
+      `<div class="opt"><span class="lbl">${esc(l)}</span><code>${esc(c)}</code><button class="copy" data-copy="${esc(c)}">Copiar</button></div>`).join("")}</div></div>`);
+  }
+  if (it.aviso) parts.push(`<p class="warn">${esc(it.aviso)}</p>`);
+  if (it.prova) parts.push(`<div class="prove"><b>Como provar ao vivo</b>${esc(it.prova)}</div>`);
+  if (it.fala) parts.push(`<div class="say"><b>O que falar</b>“${esc(it.fala)}”</div>`);
+
+  return `<details class="item${it.destaque ? " star" : ""}" id="item-${esc(it.n)}"${open ? " open" : ""}>
+    <summary>
+      <span class="num">#${esc(it.n)}</span>
+      <div class="s-main">
+        <div class="s-title">${it.destaque ? "⭐ " : ""}${esc(it.titulo)}</div>
+        <div class="s-meta">
+          <span class="tag layer-${it.camada}">${LAYERS[it.camada]}</span>
+          <span class="tag">${CATS[it.cat]}</span>
+          <span class="file">${esc(it.arquivo)}${it.onde ? " · " + esc(it.onde) : ""}</span>
+        </div>
+      </div>
+      <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+    </summary>
+    <div class="body">${parts.join("")}</div>
+  </details>`;
+}
+
+function chip(group, key, label, count) {
+  const on = state[group] === key;
+  return `<button class="chip" data-group="${group}" data-key="${key}" aria-pressed="${on}">${label}${count != null ? `<span class="n">${count}</span>` : ""}</button>`;
+}
+
+function render() {
+  const terms = norm(state.q).split(/\s+/).filter(Boolean);
+  const matchQ = (it) => terms.every((t) => it._text.includes(t));
+  const byQ = ITENS.filter(matchQ);
+
+  // chips com contagem
+  const catCount = (c) => byQ.filter((it) => (c === "todas" || it.cat === c) && (state.layer === "todas" || it.camada === state.layer)).length;
+  $("#cats").innerHTML = chip("cat", "todas", "Tudo", catCount("todas")) +
+    Object.entries(CATS).map(([k, v]) => chip("cat", k, v, catCount(k))).join("");
+  const layerCount = (l) => byQ.filter((it) => (state.cat === "todas" || it.cat === state.cat) && (l === "todas" || it.camada === l)).length;
+  $("#layers").innerHTML = chip("layer", "todas", "Todas as camadas", layerCount("todas")) +
+    Object.entries(LAYERS).map(([k, v]) => chip("layer", k, v, layerCount(k))).join("");
+
+  const list = byQ.filter((it) => (state.cat === "todas" || it.cat === state.cat) && (state.layer === "todas" || it.camada === state.layer));
+  const filtering = terms.length || state.cat !== "todas" || state.layer !== "todas";
+  const openAll = terms.length > 0 && list.length <= 4;
+
+  // agrupar por categoria
+  let html = "";
+  Object.keys(CATS).forEach((c) => {
+    const grp = list.filter((it) => it.cat === c);
+    if (!grp.length) return;
+    html += `<h2 class="section-title">${CATS[c]}</h2><div class="list">${grp.map((it) => card(it, openAll || (!filtering && it.destaque))).join("")}</div>`;
+  });
+  $("#results").innerHTML = highlight(html, terms);
+
+  $("#count").textContent = `${list.length} de ${ITENS.length} itens`;
+  $("#empty").classList.toggle("hidden", list.length > 0);
+
+  // painéis de atalhos: aparecem sem filtro de categoria/camada e conforme a busca
+  let anyPanel = false;
+  document.querySelectorAll("#extras .panel").forEach((p) => {
+    const show = state.cat === "todas" && state.layer === "todas" &&
+      terms.every((t) => norm(p.dataset.search + " " + p.textContent).includes(t));
+    p.classList.toggle("hidden", !show);
+    anyPanel = anyPanel || show;
+  });
+  $("#extras").classList.toggle("hidden", !anyPanel);
+  if (anyPanel) $("#empty").classList.add("hidden");
+
+  const params = new URLSearchParams();
+  if (state.q) params.set("q", state.q);
+  if (state.cat !== "todas") params.set("cat", state.cat);
+  if (state.layer !== "todas") params.set("camada", state.layer);
+  history.replaceState(null, "", (params.toString() ? "?" + params : location.pathname) + location.hash);
+}
+
+function resetAll() { state.q = ""; state.cat = "todas"; state.layer = "todas"; $("#q").value = ""; render(); }
+
+/* eventos */
+document.addEventListener("click", (e) => {
+  const c = e.target.closest(".chip");
+  if (c) { state[c.dataset.group] = c.dataset.key; render(); return; }
+  const cp = e.target.closest(".copy");
+  if (cp) {
+    e.preventDefault();
+    const txt = cp.dataset.copy;
+    const done = () => { const o = cp.textContent; cp.textContent = "Copiado!"; setTimeout(() => (cp.textContent = o), 1300); };
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, done);
+    else { const t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); done(); }
+  }
+});
+let timer;
+$("#q").addEventListener("input", (e) => { clearTimeout(timer); timer = setTimeout(() => { state.q = e.target.value; render(); }, 80); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "/" && document.activeElement !== $("#q")) { e.preventDefault(); $("#q").focus(); }
+  if (e.key === "Escape" && document.activeElement === $("#q")) { resetAll(); }
+});
+$("#clear").onclick = resetAll;
+$("#expand").onclick = () => {
+  const items = document.querySelectorAll("details.item");
+  const allOpen = [...items].every((d) => d.open);
+  items.forEach((d) => (d.open = !allOpen));
+  $("#expand").textContent = allOpen ? "Abrir todos" : "Fechar todos";
+};
+
+/* checklist (salvo só neste navegador) */
+document.querySelectorAll(".check input").forEach((cb, i) => {
+  try { cb.checked = localStorage.getItem("chk-" + i) === "1"; } catch {}
+  cb.closest(".check").classList.toggle("done", cb.checked);
+  cb.addEventListener("change", () => {
+    cb.closest(".check").classList.toggle("done", cb.checked);
+    try { localStorage.setItem("chk-" + i, cb.checked ? "1" : "0"); } catch {}
+  });
+});
+
+/* tema */
+(function () {
+  let saved; try { saved = localStorage.getItem("tema"); } catch {}
+  if (saved) document.documentElement.dataset.theme = saved;
+  $("#theme-btn").onclick = () => {
+    const dark = document.documentElement.dataset.theme
+      ? document.documentElement.dataset.theme === "dark"
+      : matchMedia("(prefers-color-scheme: dark)").matches;
+    const next = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("tema", next); } catch {}
+  };
+})();
+
+/* estado inicial pela URL (?q=ordem&cat=ordenacao) */
+const params = new URLSearchParams(location.search);
+state.q = params.get("q") || ""; $("#q").value = state.q;
+if (params.get("cat") && CATS[params.get("cat")]) state.cat = params.get("cat");
+if (params.get("camada") && LAYERS[params.get("camada")]) state.layer = params.get("camada");
+render();
+if (location.hash) { const el = document.querySelector(location.hash); if (el) { el.open = true; el.scrollIntoView(); } }
+</script>
+</body>
+</html>
