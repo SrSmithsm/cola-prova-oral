@@ -157,6 +157,14 @@
   .opt .copy { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); }
   @media (max-width: 620px) { .opt { flex-wrap: wrap; } .opt .lbl { flex-basis: 100%; } .arrow { display: none; } }
 
+  .steps { padding-left: 20px; display: grid; gap: 6px; }
+  .steps li { padding-left: 2px; }
+  .steps li::marker { font-weight: 700; color: var(--accent-text); }
+  .faint { color: var(--faint); font-size: 12.5px; overflow-wrap: anywhere; }
+  .ask { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; }
+  .peds { display: grid; gap: 10px; }
+  .ped p { margin-bottom: 5px; color: var(--text); font-size: 13.5px; font-weight: 600; }
+  pre span { display: block; }
   .say { background: var(--warn-soft); border-left: 3px solid var(--warn); border-radius: 0 8px 8px 0; padding: 10px 12px; font-size: 14px; }
   .say b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--warn); margin-bottom: 2px; }
   .prove { background: var(--ok-soft); border-left: 3px solid var(--ok); border-radius: 0 8px 8px 0; padding: 10px 12px; font-size: 14px; }
@@ -216,7 +224,7 @@
       <span class="step"><b>2</b>Por que funciona assim</span><span class="arrow">→</span>
       <span class="step"><b>3</b>Prova ao vivo</span>
     </div>
-    <p>No VS Code, aperte <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>F</kbd> e pesquise <code>PROVA ORAL #3</code> (ou o número do cartão) para cair direto no ponto marcado do código. Cada cartão diz o que trocar, como provar e o que falar.</p>
+    <p>Cada cartão tem o <b>passo a passo</b>: qual arquivo abrir (<kbd>Ctrl</kbd>+<kbd>P</kbd>), o que procurar (<kbd>Ctrl</kbd>+<kbd>F</kbd>), o que trocar, como provar e o que falar. Atalho: no VS Code, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> e <code>PROVA ORAL #3</code> leva direto ao ponto marcado no código.</p>
   </section>
 
   <div class="status">
@@ -286,33 +294,44 @@ const CATS = {
 const LAYERS = { front: "Frontend (React)", api: "API (Bun)", banco: "Banco (SQLite)" };
 
 const P = "apps/web/src/paginas/emprestimos/";
+const API = "apps/api/src/rotas/emprestimos.ts";
+/* Campos de cada cartão:
+   n, titulo, cat, camada, arquivo, onde, buscar (texto para Ctrl+F), pedido,
+   passos[] (passo a passo extra), antes, depois, codigo (trecho só para mostrar),
+   opcoes[[pedido, código curto]], pedidos[{p, c}] (pedidos com código maior),
+   explica[], aviso, prova, fala, palavras, destaque, soExplicar, semAuto */
 const ITENS = [
+  // ======================= ORDENAÇÃO =======================
   {
     n: "3", destaque: true, cat: "ordenacao", camada: "api",
     titulo: "Ordenar os empréstimos por outra coisa (data, leitor, título...)",
-    arquivo: "apps/api/src/rotas/emprestimos.ts", onde: "função listar, linha do ORDER BY",
+    arquivo: API, onde: "função listar", buscar: "ORDER BY e.data_retirada",
     pedido: "“E se eu quiser mudar a ordem da data para outra coisa? Como mexe?”",
+    passos: [
+      "Troque a linha inteira por uma das opções prontas abaixo. Só muda o que vem depois de <code>ORDER BY</code>.",
+      "Mantenha o espaço no começo do texto: <code>\" ORDER BY ...\"</code>."
+    ],
+    antes: "sql = sql + \" ORDER BY e.data_retirada DESC, e.id DESC\";",
+    depois: "sql = sql + \" ORDER BY e.nome_leitor ASC\";",
+    opcoes: [
+      ["Data: mais ANTIGOS primeiro", "sql = sql + \" ORDER BY e.data_retirada ASC, e.id ASC\";"],
+      ["Nome do leitor A→Z", "sql = sql + \" ORDER BY e.nome_leitor ASC\";"],
+      ["Nome do leitor Z→A", "sql = sql + \" ORDER BY e.nome_leitor DESC\";"],
+      ["Título do livro A→Z", "sql = sql + \" ORDER BY x.titulo ASC\";"],
+      ["Autor A→Z", "sql = sql + \" ORDER BY x.autor ASC\";"],
+      ["Código do exemplar (B001, B002…)", "sql = sql + \" ORDER BY x.codigo ASC\";"],
+      ["Data de devolução (mais nova)", "sql = sql + \" ORDER BY e.data_devolucao DESC\";"],
+      ["Ordem de cadastro (id)", "sql = sql + \" ORDER BY e.id ASC\";"],
+      ["Em aberto primeiro, depois data", "sql = sql + \" ORDER BY e.data_devolucao IS NOT NULL, e.data_retirada DESC\";"],
+      ["Dois critérios: leitor, depois data", "sql = sql + \" ORDER BY e.nome_leitor ASC, e.data_retirada DESC\";"],
+      ["Leitor ignorando maiúsculas", "sql = sql + \" ORDER BY e.nome_leitor COLLATE NOCASE ASC\";"]
+    ],
     explica: [
-      "Quem ordena é o <b>próprio banco (SQLite)</b>, na linha do <code>ORDER BY</code>. Basta trocar a coluna.",
+      "Quem ordena é o <b>próprio banco (SQLite)</b>, na linha do <code>ORDER BY</code>.",
       "<code>ASC</code> = crescente (A→Z, antigo→novo). <code>DESC</code> = decrescente.",
       "<code>e.</code> = tabela <b>emprestimos</b>, <code>x.</code> = tabela <b>exemplares</b> (por causa do <code>JOIN</code>), então dá para ordenar por colunas das duas."
     ],
-    antes: 'sql = sql + " ORDER BY e.data_retirada DESC, e.id DESC";',
-    depois: 'sql = sql + " ORDER BY e.nome_leitor ASC";',
-    opcoes: [
-      ["Data: mais ANTIGOS primeiro", 'sql = sql + " ORDER BY e.data_retirada ASC, e.id ASC";'],
-      ["Nome do leitor A→Z", 'sql = sql + " ORDER BY e.nome_leitor ASC";'],
-      ["Nome do leitor Z→A", 'sql = sql + " ORDER BY e.nome_leitor DESC";'],
-      ["Título do livro A→Z", 'sql = sql + " ORDER BY x.titulo ASC";'],
-      ["Autor A→Z", 'sql = sql + " ORDER BY x.autor ASC";'],
-      ["Código do exemplar (B001, B002…)", 'sql = sql + " ORDER BY x.codigo ASC";'],
-      ["Data de devolução (mais nova)", 'sql = sql + " ORDER BY e.data_devolucao DESC";'],
-      ["Ordem de cadastro (id)", 'sql = sql + " ORDER BY e.id ASC";'],
-      ["Em aberto primeiro, depois data", 'sql = sql + " ORDER BY e.data_devolucao IS NOT NULL, e.data_retirada DESC";'],
-      ["Dois critérios: leitor, depois data", 'sql = sql + " ORDER BY e.nome_leitor ASC, e.data_retirada DESC";'],
-      ["Leitor ignorando maiúsculas", 'sql = sql + " ORDER BY e.nome_leitor COLLATE NOCASE ASC";']
-    ],
-    aviso: "O ORDER BY fica sempre NO FINAL do SQL (depois do WHERE do filtro), e a string começa com espaço (\" ORDER BY...\").",
+    aviso: "O ORDER BY fica sempre NO FINAL do SQL (depois do WHERE do filtro).",
     prova: "Salve, dê F5 em localhost:5173 ou abra localhost:3333/api/emprestimos e mostre a nova ordem.",
     fala: "Coloquei o ORDER BY na query para o próprio SQLite entregar os dados já ordenados; o React só exibe na ordem em que chegam.",
     palavras: "ordem ordenar classificar sort asc desc crescente decrescente alfabetica nome titulo autor"
@@ -320,48 +339,70 @@ const ITENS = [
   {
     n: "3B", cat: "ordenacao", camada: "front",
     titulo: "Ordenar na tela (React) em vez do banco",
-    arquivo: P + "PaginaEmprestimos.tsx", onde: "logo abaixo de emprestimosFiltrados",
-    pedido: "“E se eu quisesse ordenar no frontend?”",
-    explica: [
-      "Descomente o bloco <code>emprestimosOrdenados</code> e, na tabela, troque <code>emprestimosFiltrados.map</code> por <code>emprestimosOrdenados.map</code>.",
-      "<code>[...lista]</code> faz uma <b>cópia</b>: o <code>sort</code> não pode mexer direto no estado do React."
+    arquivo: P + "PaginaEmprestimos.tsx", onde: "logo abaixo de emprestimosFiltrados", buscar: "// const emprestimosOrdenados",
+    pedido: "“Ordene pelo nome do leitor, mas fazendo no React, não no SQL.”",
+    passos: [
+      "Selecione o bloco comentado, da linha <code>// const emprestimosOrdenados</code> até <code>// );</code>, e aperte <kbd>Ctrl</kbd>+<kbd>;</kbd> para tirar os <code>//</code>.",
+      "Procure <code>{emprestimosFiltrados.map((e) =&gt; (</code> (é a linha da tabela) e troque <code>emprestimosFiltrados</code> por <code>emprestimosOrdenados</code> <b>só nessa linha</b>.",
+      "Para mudar o critério, troque a linha de dentro do <code>sort</code> por uma das opções abaixo."
     ],
-    depois: "const emprestimosOrdenados = [...emprestimosFiltrados].sort((a, b) =>\n  a.nome_leitor.localeCompare(b.nome_leitor)\n);",
+    antes: "{emprestimosFiltrados.map((e) => (",
+    depois: "const emprestimosOrdenados = [...emprestimosFiltrados].sort((a, b) =>\n  a.nome_leitor.localeCompare(b.nome_leitor)\n);\n\n// e na tabela:\n{emprestimosOrdenados.map((e) => (",
     opcoes: [
       ["Leitor A→Z", "a.nome_leitor.localeCompare(b.nome_leitor)"],
       ["Leitor Z→A", "b.nome_leitor.localeCompare(a.nome_leitor)"],
       ["Título A→Z", "a.exemplar_titulo.localeCompare(b.exemplar_titulo)"],
-      ["Data: antigo→novo", "a.data_retirada.localeCompare(b.data_retirada)"]
+      ["Data: antigo→novo", "a.data_retirada.localeCompare(b.data_retirada)"],
+      ["Data: novo→antigo", "b.data_retirada.localeCompare(a.data_retirada)"]
     ],
-    fala: "localeCompare compara textos respeitando acentos; inverter a e b inverte a ordem.",
+    explica: [
+      "<code>[...lista]</code> faz uma <b>cópia</b>: o <code>sort</code> altera a lista, e não podemos mexer direto no estado do React.",
+      "Trocar <code>a</code> e <code>b</code> de lugar inverte a ordem."
+    ],
+    prova: "Salve e mostre a tabela ordenada em localhost:5173. Abra localhost:3333/api/emprestimos e mostre que a API continua mandando na ordem antiga: quem reordenou foi o React.",
+    fala: "Fiz uma cópia da lista com o spread e ordenei com sort e localeCompare, que compara texto respeitando acentos. A diferença para o ORDER BY é que aqui quem ordena é o navegador, depois que os dados chegaram.",
     palavras: "sort localecompare ordenar react frontend"
   },
   {
     n: "3C", cat: "ordenacao", camada: "api",
-    titulo: "Ordenar a tela de Exemplares",
-    arquivo: "apps/api/src/rotas/exemplares.ts", onde: "constante SQL_EXEMPLARES",
-    explica: ["A lista de exemplares vem ordenada por <code>ORDER BY x.codigo</code>. Troque a linha.", "<code>disponivel</code> é o apelido (AS) da coluna calculada pelo <code>NOT EXISTS</code>."],
+    titulo: "Ordenar a tela de Exemplares (ex.: disponíveis primeiro)",
+    arquivo: "apps/api/src/rotas/exemplares.ts", onde: "constante SQL_EXEMPLARES", buscar: "ORDER BY x.codigo",
+    pedido: "“Na tela de Exemplares, mostre primeiro os disponíveis.” / “Ordene por título.”",
+    passos: [
+      "Troque só a linha <code>ORDER BY x.codigo</code>. Aqui o SQL fica dentro de crases, então <b>não</b> tem aspas nem <code>sql = sql +</code>."
+    ],
     antes: "ORDER BY x.codigo",
+    depois: "ORDER BY disponivel DESC, x.codigo",
     opcoes: [
+      ["DISPONÍVEIS primeiro", "ORDER BY disponivel DESC, x.codigo"],
+      ["EMPRESTADOS primeiro", "ORDER BY disponivel ASC, x.codigo"],
       ["Título A→Z", "ORDER BY x.titulo ASC"],
       ["Autor, depois título", "ORDER BY x.autor ASC, x.titulo"],
-      ["Código de trás pra frente", "ORDER BY x.codigo DESC"],
-      ["DISPONÍVEIS primeiro", "ORDER BY disponivel DESC, x.codigo"],
-      ["EMPRESTADOS primeiro", "ORDER BY disponivel ASC, x.codigo"]
+      ["Código de trás pra frente", "ORDER BY x.codigo DESC"]
     ],
-    prova: "F5 em localhost:5173/exemplares ou abra localhost:3333/api/exemplares.",
+    explica: ["<code>disponivel</code> é o apelido (<code>AS</code>) da coluna calculada pelo <code>NOT EXISTS</code>: vale 1 (disponível) ou 0 (emprestado). Por isso <code>DESC</code> põe os disponíveis primeiro."],
+    prova: "Salve, abra localhost:5173/exemplares e mostre os ‘Disponível’ no topo (ou abra localhost:3333/api/exemplares).",
+    fala: "A ordem dos exemplares vem do ORDER BY da consulta SQL_EXEMPLARES. Como disponivel é calculado com NOT EXISTS e vale 1 ou 0, ordenando DESC os disponíveis vêm primeiro.",
     palavras: "exemplares livros disponiveis primeiro ordem"
   },
+
+  // ======================= TEXTOS =======================
   {
     n: "1", cat: "textos", camada: "front",
-    titulo: "Trocar o texto do botão “Nova retirada”",
-    arquivo: P + "PaginaEmprestimos.tsx", onde: "componente CabecalhoPagina (topo da página)",
+    titulo: "Trocar o texto do botão “Nova retirada” (e o título da página)",
+    arquivo: P + "PaginaEmprestimos.tsx", onde: "componente CabecalhoPagina (topo da página)", buscar: "Nova retirada",
     pedido: "“Troque o texto do botão Nova retirada para Registrar empréstimo.”",
+    passos: ["Troque só o texto <b>Nova retirada</b>. Deixe o <code>&lt;Plus /&gt;</code>, que é o ícone."],
     antes: "<Button onClick={() => setRetiradaAberta(true)}>\n  <Plus /> Nova retirada\n</Button>",
     depois: "<Button onClick={() => setRetiradaAberta(true)}>\n  <Plus /> Registrar empréstimo\n</Button>",
-    explica: [
-      "Título/descrição da página: <code>titulo=\"...\"</code> e <code>descricao=\"...\"</code> do <code>CabecalhoPagina</code>.",
-      "Ícone: <code>&lt;Plus /&gt;</code> vem do <b>lucide-react</b>. Para trocar (ex.: <code>&lt;BookPlus /&gt;</code>), acrescente o nome no <code>import { ... } from \"lucide-react\"</code>."
+    opcoes: [
+      ["Título da página", "titulo=\"Controle de Empréstimos\""],
+      ["Descrição embaixo do título", "descricao=\"Gerencie as retiradas e devoluções.\""],
+      ["Botão sem ícone", "<Button onClick={() => setRetiradaAberta(true)}>Registrar empréstimo</Button>"],
+      ["Título da tela de Exemplares (PaginaExemplares.tsx)", "titulo=\"Acervo\""]
+    ],
+    pedidos: [
+      { p: "Trocar o ícone do botão: 1) no import do topo, troque Plus por BookPlus (o Plus só é usado aqui; se ficar sobrando, o TypeScript reclama); 2) troque <Plus /> por <BookPlus />", c: "import { BookCheck, BookPlus, Search } from \"lucide-react\";\n\n<BookPlus /> Registrar empréstimo" }
     ],
     prova: "Salve: o Vite atualiza sozinho (Hot Reload). Mostre o botão no canto superior direito.",
     fala: "O cabeçalho fica em PaginaEmprestimos.tsx, no componente CabecalhoPagina, que recebe o botão como children. Troquei o texto dentro do Button e o Vite refletiu na hora.",
@@ -369,67 +410,227 @@ const ITENS = [
   },
   {
     n: "1B", cat: "textos", camada: "front",
-    titulo: "Título e subtítulo do modal de retirada",
-    arquivo: P + "FormularioRetirada.tsx", onde: "DialogTitle / DialogDescription",
+    titulo: "Textos do formulário de Nova retirada (título, campos, botão)",
+    arquivo: P + "FormularioRetirada.tsx", onde: "parte de baixo do arquivo (o JSX do modal)", buscar: "DialogTitle",
+    pedido: "“Mude o título do formulário / o nome de um campo / o texto do botão Registrar retirada.”",
+    passos: ["Tudo que aparece na tela está escrito no JSX: entre as tags ou dentro de <code>rotulo=\"...\"</code> e <code>placeholder=\"...\"</code>. Troque só o texto."],
     antes: "<DialogTitle>Nova retirada</DialogTitle>",
     depois: "<DialogTitle>Registrar empréstimo</DialogTitle>",
-    palavras: "modal janela dialog titulo"
+    opcoes: [
+      ["Subtítulo do modal", "<DialogDescription>Escolha o livro e quem vai levar.</DialogDescription>"],
+      ["Rótulo do campo de nome", "rotulo=\"Nome do aluno\""],
+      ["Exemplo dentro do campo de nome", "placeholder=\"Ex.: João Silva\""],
+      ["Rótulo do campo de data", "rotulo=\"Data do empréstimo\""],
+      ["Texto do seletor vazio", "placeholder=\"Escolha um livro...\""],
+      ["Texto do botão de salvar (troque “Registrar retirada”)", "Salvar empréstimo"]
+    ],
+    explica: ["<code>DialogTitle</code> e <code>DialogDescription</code> são componentes do shadcn/ui.", "<code>Campo</code> é um componente do grupo (<code>components/Campo.tsx</code>) que recebe o rótulo pela prop <code>rotulo</code>."],
+    prova: "Salve, clique em Nova retirada e mostre os textos novos no modal.",
+    fala: "Os textos do modal ficam no JSX do FormularioRetirada.tsx. O componente Campo recebe o rótulo pela prop rotulo e o Input recebe a dica pelo placeholder.",
+    palavras: "modal janela dialog titulo rotulo label campo formulario retirada"
   },
+  {
+    n: "1C", cat: "textos", camada: "front",
+    titulo: "Textos do formulário de devolução",
+    arquivo: P + "FormularioDevolucao.tsx", onde: "parte de baixo do arquivo (o JSX do modal)", buscar: "DialogTitle",
+    pedido: "“Mude o título do modal de devolução / o texto de ajuda da data.”",
+    passos: ["Troque só os textos. Os <code>{emprestimo.xxx}</code> são valores do empréstimo, não apague."],
+    antes: "<DialogTitle>Registrar devolução</DialogTitle>",
+    depois: "<DialogTitle>Devolver livro</DialogTitle>",
+    opcoes: [
+      ["Texto de ajuda embaixo da data", "A data não pode ser antes da retirada."],
+      ["“Com:” vira “Leitor:”", "<span className=\"text-muted-foreground\">Leitor:</span>"],
+      ["“Retirado em:” vira “Emprestado em:”", "<span className=\"text-muted-foreground\">Emprestado em:</span>"],
+      ["Rótulo do campo de data", "rotulo=\"Data em que voltou\""]
+    ],
+    prova: "Salve, clique em ‘Registrar devolução’ numa linha em aberto e mostre os textos novos.",
+    fala: "O modal de devolução recebe o empréstimo pela prop emprestimo; os textos fixos estão no JSX e os dinâmicos vêm de emprestimo.nome_leitor e emprestimo.data_retirada.",
+    palavras: "modal devolucao titulo texto ajuda janela"
+  },
+  {
+    n: "13B", cat: "textos", camada: "front",
+    titulo: "Texto de dica (placeholder) da busca",
+    arquivo: P + "PaginaEmprestimos.tsx", onde: "campo de busca", buscar: "Buscar por título",
+    pedido: "“Mude o texto que aparece dentro do campo de busca.”",
+    passos: ["Troque só o texto entre aspas do <code>placeholder</code>."],
+    antes: "placeholder=\"Buscar por título, código ou leitor...\"",
+    depois: "placeholder=\"Buscar por título, autor, código ou leitor...\"",
+    opcoes: [["Busca da tela de Exemplares (PaginaExemplares.tsx)", "placeholder=\"Procure um livro...\""]],
+    prova: "Salve e mostre o texto cinza dentro do campo de busca.",
+    fala: "O placeholder é um atributo do Input: é o texto de dica que some quando o usuário começa a digitar.",
+    palavras: "placeholder dica busca"
+  },
+  {
+    n: "17", cat: "textos", camada: "front",
+    titulo: "Contador “X empréstimos” ao lado do filtro",
+    arquivo: P + "PaginaEmprestimos.tsx", onde: "à direita do filtro de situação", buscar: "? \"empréstimo\" :",
+    pedido: "“Troque ‘empréstimos’ por ‘registros’ no contador.”",
+    passos: ["Troque as duas palavras: a 1ª é o singular (quando é 1), a 2ª é o plural."],
+    antes: "{emprestimosFiltrados.length} {emprestimosFiltrados.length === 1 ? \"empréstimo\" : \"empréstimos\"}",
+    depois: "{emprestimosFiltrados.length} {emprestimosFiltrados.length === 1 ? \"registro\" : \"registros\"}",
+    opcoes: [
+      ["Com a palavra Total", "Total: {emprestimosFiltrados.length}"],
+      ["Contador da tela de Exemplares (PaginaExemplares.tsx, procure descricao=)", "descricao={`${exemplares.length} livros · ${disponiveis} disponíveis`}"]
+    ],
+    explica: ["<code>condição ? A : B</code> é o operador <b>ternário</b>: se a condição for verdadeira mostra A, senão B."],
+    prova: "Salve e mostre o contador. Digite algo na busca até sobrar 1 para mostrar o singular.",
+    fala: "O contador usa o tamanho da lista filtrada (length) e o operador ternário para escolher singular ou plural.",
+    palavras: "contador quantidade plural singular total"
+  },
+  {
+    n: "22", cat: "textos", camada: "front",
+    titulo: "Menu lateral (nomes, ordem, nome da biblioteca)",
+    arquivo: "apps/web/src/components/Layout.tsx", onde: "constante ITENS_MENU", buscar: "ITENS_MENU = [",
+    pedido: "“Renomeie o menu Empréstimos para Retiradas.” / “Coloque Exemplares primeiro.”",
+    passos: ["Troque só o <code>texto: \"...\"</code>. Para mudar a ordem, troque as duas linhas de lugar."],
+    antes: "{ endereco: \"/\", texto: \"Empréstimos\", icone: BookOpen },",
+    depois: "{ endereco: \"/\", texto: \"Retiradas\", icone: BookOpen },",
+    opcoes: [
+      ["Nome no topo do menu (procure “Biblioteca”)", "<p className=\"text-sm font-semibold\">Biblioteca Central</p>"],
+      ["Subtítulo do topo do menu", "<p className=\"text-xs text-muted-foreground\">Campus Manaus</p>"],
+      ["Ícone diferente (importe no topo, ex.: BookMarked)", "icone: BookMarked"]
+    ],
+    aviso: "Não mude o endereco (\"/\" e \"/exemplares\"): ele precisa bater com as rotas do App.tsx.",
+    prova: "Salve e mostre o menu à esquerda.",
+    fala: "O menu é gerado com map a partir do array ITENS_MENU; o NavLink do react-router destaca o item da página atual.",
+    palavras: "menu lateral navegacao sidebar nome"
+  },
+
+  // ======================= CORES =======================
   {
     n: "2", cat: "cores", camada: "front",
     titulo: "Deixar o botão “Registrar devolução” vermelho (ou outra cor)",
-    arquivo: P + "PaginaEmprestimos.tsx", onde: "célula de ação da tabela",
+    arquivo: P + "PaginaEmprestimos.tsx", onde: "última coluna da tabela", buscar: "variant=\"outline\" size=\"sm\"",
     pedido: "“Deixe o botão Registrar devolução vermelho.”",
-    antes: '<Button variant="outline" size="sm" onClick={() => setEmDevolucao(e)}>',
-    depois: '<Button variant="destructive" size="sm" onClick={() => setEmDevolucao(e)}>',
-    opcoes: [
-      ["Vermelho (fundo claro)", 'variant="destructive"'],
-      ["Vermelho FORTE (fundo vermelho, texto branco)", 'className="bg-red-600 text-white hover:bg-red-700"'],
-      ["Verde forte", 'className="bg-emerald-600 text-white hover:bg-emerald-700"'],
-      ["Azul forte", 'className="bg-blue-600 text-white hover:bg-blue-700"'],
-      ["Escuro (cor primária)", 'variant="default"'],
-      ["Cinza", 'variant="secondary"'],
-      ["Sem fundo", 'variant="ghost"'],
-      ["Tamanho maior", 'size="lg"']
+    passos: [
+      "Troque <code>variant=\"outline\"</code> pela variante pedida.",
+      "Para uma cor que não tem variante (verde, azul, vermelho forte), acrescente <code>className=\"...\"</code> com as classes do Tailwind."
     ],
-    explica: ["As variantes ficam em <code>src/components/ui/button.tsx</code> (shadcn/ui).", "As classes <code>bg-red-600</code> etc. são do <b>Tailwind</b>: cor-intensidade (red-500, blue-600...)."],
+    antes: "<Button variant=\"outline\" size=\"sm\" onClick={() => setEmDevolucao(e)}>",
+    depois: "<Button variant=\"destructive\" size=\"sm\" onClick={() => setEmDevolucao(e)}>",
+    opcoes: [
+      ["Vermelho (fundo claro)", "variant=\"destructive\""],
+      ["Vermelho FORTE (fundo vermelho, texto branco)", "className=\"bg-red-600 text-white hover:bg-red-700\""],
+      ["Verde forte", "className=\"bg-emerald-600 text-white hover:bg-emerald-700\""],
+      ["Azul forte", "className=\"bg-blue-600 text-white hover:bg-blue-700\""],
+      ["Escuro (cor primária)", "variant=\"default\""],
+      ["Cinza", "variant=\"secondary\""],
+      ["Sem fundo", "variant=\"ghost\""],
+      ["Tamanho maior", "size=\"lg\""],
+      ["Botão “Nova retirada” verde (no outro botão)", "<Button className=\"bg-emerald-600 text-white hover:bg-emerald-700\" onClick={() => setRetiradaAberta(true)}>"]
+    ],
+    explica: ["As variantes ficam em <code>src/components/ui/button.tsx</code> (shadcn/ui).", "<code>bg-red-600</code> = fundo vermelho intensidade 600; <code>hover:</code> = cor quando o mouse passa."],
     prova: "Salve e mostre na tabela que todos os botões ‘Registrar devolução’ mudaram de cor.",
     fala: "Usamos o Button do shadcn/ui, que já tem a variante semântica destructive, aplicando os tokens de cor vermelha do tema definidos em index.css.",
     palavras: "cor vermelho verde azul variant destructive tailwind estilo"
   },
   {
     n: "2B", cat: "cores", camada: "front",
-    titulo: "Cor/texto do botão “Confirmar devolução” do modal",
-    arquivo: P + "FormularioDevolucao.tsx", onde: "DialogFooter",
-    antes: '<Button type="submit" disabled={enviando}>',
-    depois: '<Button type="submit" variant="destructive" disabled={enviando}>',
-    palavras: "confirmar devolucao modal botao cor"
+    titulo: "Botão “Confirmar devolução”: cor, texto e “Salvando...”",
+    arquivo: P + "FormularioDevolucao.tsx", onde: "rodapé do modal (DialogFooter)", buscar: "Confirmar devolução",
+    pedido: "“Deixe o botão de confirmar vermelho.” / “Mostre ‘Salvando...’ enquanto envia.”",
+    passos: [
+      "Para a cor: acrescente <code>variant=\"destructive\"</code> dentro do <code>&lt;Button type=\"submit\" ...&gt;</code>.",
+      "Para o texto mudar enquanto envia: troque a linha <code>Confirmar devolução</code> pela linha com <code>{enviando ? ... : ...}</code>."
+    ],
+    antes: "<Button type=\"submit\" disabled={enviando}>\n  Confirmar devolução\n</Button>",
+    depois: "<Button type=\"submit\" variant=\"destructive\" disabled={enviando}>\n  {enviando ? \"Salvando...\" : \"Confirmar devolução\"}\n</Button>",
+    opcoes: [
+      ["Só a cor vermelha", "variant=\"destructive\""],
+      ["Vermelho forte", "className=\"bg-red-600 text-white hover:bg-red-700\""],
+      ["Texto enquanto envia", "{enviando ? \"Salvando...\" : \"Confirmar devolução\"}"],
+      ["O mesmo no modal de retirada (FormularioRetirada.tsx)", "{enviando ? \"Salvando...\" : \"Registrar retirada\"}"],
+      ["Botão Cancelar diferente", "variant=\"ghost\""]
+    ],
+    explica: ["<code>disabled={enviando}</code> desliga o botão enquanto a API não responde (evita clique duplo).", "<code>? :</code> mostra um texto ou outro conforme o estado <code>enviando</code>."],
+    prova: "Abra uma devolução e mostre o botão vermelho. Ao confirmar, aparece ‘Salvando...’ por um instante (no F12 › Network, escolha ‘Slow 3G’ para ver melhor).",
+    fala: "O botão usa o estado enviando: enquanto a requisição não volta ele fica disabled, e com o operador ternário mostramos um texto diferente.",
+    palavras: "confirmar devolucao modal botao cor salvando carregando enviando"
   },
+  {
+    n: "20", cat: "cores", camada: "front",
+    titulo: "Selo “Disponível / Emprestado” da tela de Exemplares",
+    arquivo: "apps/web/src/paginas/exemplares/PaginaExemplares.tsx", onde: "coluna Situação da tabela", buscar: "Emprestado",
+    pedido: "“Deixe o ‘Emprestado’ vermelho.” / “Troque ‘Disponível’ por ‘Livre’.”",
+    passos: ["Para a cor: troque o nome da cor nas <b>3 classes</b> (border, bg e text). Ex.: <code>amber</code> vira <code>red</code>.", "Para o texto: troque a palavra entre as tags do <code>&lt;Badge&gt;</code>."],
+    antes: "<Badge variant=\"outline\" className=\"border-amber-200 bg-amber-50 text-amber-700\">\n  Emprestado\n</Badge>",
+    depois: "<Badge variant=\"outline\" className=\"border-red-200 bg-red-50 text-red-700\">\n  Indisponível\n</Badge>",
+    opcoes: [
+      ["Disponível em azul", "className=\"border-blue-200 bg-blue-50 text-blue-700\""],
+      ["Emprestado em cinza", "className=\"border-gray-200 bg-gray-50 text-gray-700\""],
+      ["Cor forte (fundo cheio)", "className=\"bg-red-600 text-white\""]
+    ],
+    explica: ["<code>x.disponivel</code> vem pronto da API (true/false).", "<code>{x.disponivel ? (A) : (B)}</code>: se disponível mostra o 1º Badge, senão o 2º."],
+    prova: "Salve e abra a tela Exemplares.",
+    fala: "A cor vem de classes do Tailwind no Badge; qual Badge aparece é decidido pelo ternário em cima de x.disponivel, que a API calcula.",
+    palavras: "selo badge disponivel emprestado cor etiqueta"
+  },
+  {
+    n: "21", cat: "cores", camada: "front",
+    titulo: "Selo “Em aberto / Devolvido” da tabela de empréstimos",
+    arquivo: "apps/web/src/components/SeloSituacao.tsx", onde: "constante APARENCIA", buscar: "const APARENCIA",
+    pedido: "“Deixe o ‘Em aberto’ vermelho.” / “Troque ‘Em aberto’ por ‘Emprestado’.”",
+    passos: ["Cada linha é uma situação: troque o <code>texto</code> e/ou a cor nas 3 classes."],
+    antes: "aberto: { texto: \"Em aberto\", classes: \"bg-amber-50 text-amber-700 border-amber-200\" },",
+    depois: "aberto: { texto: \"Emprestado\", classes: \"bg-red-50 text-red-700 border-red-200\" },",
+    opcoes: [
+      ["Devolvido em azul", "devolvido: { texto: \"Devolvido\", classes: \"bg-blue-50 text-blue-700 border-blue-200\" },"],
+      ["Devolvido em cinza", "devolvido: { texto: \"Devolvido\", classes: \"bg-gray-50 text-gray-700 border-gray-200\" },"]
+    ],
+    explica: ["O componente recebe a situação e busca o texto e as cores no objeto <code>APARENCIA</code>: <code>APARENCIA[situacao]</code>."],
+    aviso: "Mude só o texto e as classes: as chaves aberto e devolvido têm que continuar iguais (vêm da API).",
+    prova: "Salve e mostre a coluna Situação da tabela de empréstimos.",
+    fala: "SeloSituacao é um componente reaproveitável: um objeto mapeia cada situação para um texto e classes do Tailwind.",
+    palavras: "selo badge situacao cor aberto devolvido etiqueta"
+  },
+
+  // ======================= CONFIRMAÇÃO =======================
   {
     n: "4", cat: "confirmacao", camada: "front",
     titulo: "Pedir confirmação antes de registrar a devolução (window.confirm)",
-    arquivo: P + "FormularioDevolucao.tsx", onde: "função aoEnviar — já está escrito, só descomentar",
+    arquivo: P + "FormularioDevolucao.tsx", onde: "função aoEnviar (já está escrito, só descomentar)", buscar: "// const confirmou",
     pedido: "“Peça confirmação antes de registrar a devolução.”",
-    explica: ["Fica <b>depois</b> da validação do campo e <b>antes</b> do <code>setEnviando</code> e do <code>registrarDevolucao</code> (que faz o fetch).", "Se cancelar, o <code>return</code> sai da função e nenhum pedido vai para a API."],
+    passos: ["Selecione as 2 linhas que começam com <code>// const confirmou</code> e <code>// if (!confirmou)</code> e aperte <kbd>Ctrl</kbd>+<kbd>;</kbd> para tirar o <code>//</code>."],
     antes: "// const confirmou = window.confirm(`Confirma a devolução do exemplar ${emprestimo.exemplar_codigo}?`);\n// if (!confirmou) return;",
     depois: "const confirmou = window.confirm(`Confirma a devolução do exemplar ${emprestimo.exemplar_codigo}?`);\nif (!confirmou) return;",
+    opcoes: [
+      ["Mensagem diferente", "const confirmou = window.confirm(\"Tem certeza que deseja devolver este livro?\");"],
+      ["Mostrar o nome do leitor", "const confirmou = window.confirm(`Confirmar devolução de ${emprestimo.nome_leitor}?`);"],
+      ["Aviso ao cancelar", "if (!confirmou) { toast.info(\"Devolução cancelada.\"); return; }"]
+    ],
+    explica: ["Fica <b>depois</b> da validação do campo e <b>antes</b> do <code>setEnviando</code> e do <code>registrarDevolucao</code> (que faz o fetch).", "Se cancelar, o <code>return</code> sai da função e nenhum pedido vai para a API."],
     prova: "F12 › Network. Clique ‘Confirmar devolução’ › Cancelar: nenhum PUT aparece. Depois › OK: aparece o PUT /api/emprestimos/:id/devolucao e o aviso verde.",
     fala: "O window.confirm interrompe a execução antes do fetch se o usuário cancelar; ao confirmar, o toast.success só roda depois que a API responde.",
-    palavras: "confirm confirmacao alerta perguntar tem certeza cancelar"
+    palavras: "confirm confirmacao alerta perguntar tem certeza cancelar popup"
   },
   {
     n: "4B", cat: "confirmacao", camada: "front",
-    titulo: "Confirmação antes de registrar a retirada",
-    arquivo: P + "FormularioRetirada.tsx", onde: "função aoEnviar — descomentar",
+    titulo: "Pedir confirmação antes de registrar a retirada",
+    arquivo: P + "FormularioRetirada.tsx", onde: "função aoEnviar (já está escrito, só descomentar)", buscar: "// if (!window.confirm",
+    pedido: "“Peça confirmação antes de registrar o empréstimo.”",
+    passos: ["Selecione a linha <code>// if (!window.confirm(...</code> e aperte <kbd>Ctrl</kbd>+<kbd>;</kbd>."],
+    antes: "// if (!window.confirm(`Confirma a retirada para ${dados.nome_leitor}?`)) return;",
     depois: "if (!window.confirm(`Confirma a retirada para ${dados.nome_leitor}?`)) return;",
-    palavras: "confirm retirada emprestimo"
+    opcoes: [["Mensagem com o nome e a data", "if (!window.confirm(`Emprestar para ${dados.nome_leitor} em ${dados.data_retirada}?`)) return;"]],
+    explica: ["Fica depois da validação dos campos e antes do <code>registrarRetirada</code> (que faz o POST)."],
+    prova: "Nova retirada › preencha › Registrar › Cancelar: o F12 › Network não mostra POST. Depois OK: aparece o POST e o aviso verde.",
+    fala: "Coloquei o window.confirm antes da chamada à API; o return cancela o envio quando o usuário não confirma.",
+    palavras: "confirm retirada emprestimo popup alerta"
   },
+
+  // ======================= MENSAGENS =======================
   {
     n: "5", cat: "mensagens", camada: "api",
     titulo: "Mudar a mensagem de “campo obrigatório” (vem da API)",
-    arquivo: "apps/api/src/rotas/ajudantes.ts", onde: "função verificarObrigatorios",
-    antes: 'return `O campo "${campo}" é obrigatório.`;',
-    depois: 'return `Preencha o campo "${campo}" antes de continuar.`;',
+    arquivo: "apps/api/src/rotas/ajudantes.ts", onde: "função verificarObrigatorios", buscar: "é obrigatório",
+    pedido: "“Mude a mensagem de campo obrigatório para ‘Informe o campo obrigatório.’”",
+    passos: ["Troque só o texto do <code>return</code>. O <code>${campo}</code> é o nome do campo; tire se não quiser mostrar."],
+    antes: "return `O campo \"${campo}\" é obrigatório.`;",
+    depois: "return `Preencha o campo \"${campo}\" antes de continuar.`;",
+    opcoes: [
+      ["Sem o nome do campo", "return \"Informe o campo obrigatório.\";"],
+      ["Mudar o status para 422 (em rotas/emprestimos.ts, nas linhas return erro(problema))", "return erro(problema, 422);"]
+    ],
     explica: ["Vale para a retirada <b>e</b> a devolução (as duas rotas usam esta função).", "Pela tela, o formulário barra antes (#5B), então para ver a mensagem da API use o Scalar."],
     prova: "localhost:3333/api/docs › POST /api/emprestimos com { \"exemplar_id\": 1, \"data_retirada\": \"2026-11-19\" } (sem nome_leitor) › resposta 400 com a mensagem nova.",
     fala: "As rotas usam a função utilitária verificarObrigatorios; quando um campo vem vazio ela retorna a mensagem que a função erro() devolve com status 400.",
@@ -437,52 +638,124 @@ const ITENS = [
   },
   {
     n: "5B", cat: "mensagens", camada: "front",
-    titulo: "Validação e mensagem na tela (antes de chamar a API)",
-    arquivo: P + "FormularioRetirada.tsx", onde: "função aoEnviar, toast.error",
-    explica: ["Mensagem: troque o texto do <code>toast.error</code>.", "A API valida de novo; a tela só avisa mais rápido."],
-    depois: 'if (dados.nome_leitor.trim().length < 3) {\n  toast.error("O nome precisa ter pelo menos 3 letras.");\n  return;\n}',
-    palavras: "validacao nome minimo letras toast error"
+    titulo: "Validação do formulário de retirada (mensagem e regras novas)",
+    arquivo: P + "FormularioRetirada.tsx", onde: "função aoEnviar", buscar: "toast.error(\"Escolha o exemplar",
+    pedido: "“Mude a mensagem de campo vazio.” / “O nome tem que ter pelo menos 3 letras.” / “Avise qual campo está faltando.”",
+    passos: [
+      "Para mudar a mensagem: troque o texto do <code>toast.error</code>.",
+      "Para uma regra nova: cole o <code>if</code> logo <b>abaixo</b> desse bloco (antes do <code>setEnviando(true)</code>).",
+      "O <code>return</code> é o que impede o envio."
+    ],
+    antes: "if (!dados.exemplar_id || !dados.nome_leitor.trim() || !dados.data_retirada) {\n  toast.error(\"Escolha o exemplar e preencha o nome de quem retira e a data.\");\n  return;\n}",
+    pedidos: [
+      { p: "Nome com pelo menos 3 letras (cole abaixo do bloco)", c: "if (dados.nome_leitor.trim().length < 3) {\n  toast.error(\"O nome precisa ter pelo menos 3 letras.\");\n  return;\n}" },
+      { p: "Uma mensagem para cada campo (substitui o bloco inteiro)", c: "if (!dados.exemplar_id) {\n  toast.error(\"Escolha o exemplar.\");\n  return;\n}\nif (!dados.nome_leitor.trim()) {\n  toast.error(\"Preencha o nome de quem retira.\");\n  return;\n}\nif (!dados.data_retirada) {\n  toast.error(\"Preencha a data de retirada.\");\n  return;\n}" },
+      { p: "Mensagem do modal de devolução (FormularioDevolucao.tsx, procure “Preencha a data”)", c: "toast.error(\"Informe quando o livro voltou.\");" }
+    ],
+    prova: "Abra Nova retirada, deixe o nome vazio (ou com 2 letras) e clique em Registrar: aparece o aviso vermelho e o F12 › Network mostra que nenhum POST saiu.",
+    fala: "Essa validação roda no navegador antes do fetch, para dar retorno rápido; o return interrompe a função aoEnviar. A API valida de novo, porque a validação da tela pode ser burlada.",
+    palavras: "validacao nome minimo letras toast error campo vazio"
   },
   {
     n: "6", cat: "mensagens", camada: "front",
     titulo: "Mensagem de lista vazia",
-    arquivo: P + "PaginaEmprestimos.tsx", onde: "constante LISTA_VAZIA (topo do arquivo)",
-    antes: 'todas: "Nenhum empréstimo encontrado.",',
-    depois: 'todas: "Nenhum empréstimo cadastrado por aqui!",',
-    explica: ["Cada chave (<code>todas</code>, <code>aberto</code>, <code>devolvido</code>) é a mensagem de um filtro.", "Busca sem resultado usa <b>outra</b> mensagem: “Nenhum empréstimo corresponde à busca.”"],
+    arquivo: P + "PaginaEmprestimos.tsx", onde: "constante LISTA_VAZIA (topo do arquivo)", buscar: "LISTA_VAZIA = {",
+    pedido: "“Troque ‘Nenhum empréstimo encontrado.’ por ‘Nenhum empréstimo cadastrado por aqui!’.”",
+    passos: ["Troque só o texto entre aspas da chave pedida (<code>todas</code>, <code>aberto</code> ou <code>devolvido</code>)."],
+    antes: "todas: \"Nenhum empréstimo encontrado.\",",
+    depois: "todas: \"Nenhum empréstimo cadastrado por aqui!\",",
+    opcoes: [
+      ["Busca sem resultado (procure “corresponde à busca”)", "\"Nada encontrado para essa busca.\""],
+      ["Mensagem de carregando (procure “Carregando empréstimos”)", "\"Buscando empréstimos...\""],
+      ["Lista vazia da tela de Exemplares (PaginaExemplares.tsx)", "\"Nenhum livro encontrado.\""]
+    ],
+    explica: ["Cada chave é a mensagem de um filtro. A tabela mostra <code>LISTA_VAZIA[situacao]</code> quando não há linhas.", "Busca sem resultado usa <b>outra</b> mensagem: “Nenhum empréstimo corresponde à busca.”"],
+    prova: "Como o banco tem dados, mostre no código. Para ver uma mensagem vazia na tela, digite na busca algo que não existe (mostra a mensagem da busca).",
     fala: "As mensagens ficam centralizadas em LISTA_VAZIA, indexadas pelo estado situacao, e aparecem na tabela quando emprestimosFiltrados.length === 0.",
-    palavras: "lista vazia nenhum encontrado mensagem"
+    palavras: "lista vazia nenhum encontrado mensagem carregando"
   },
   {
     n: "7", cat: "mensagens", camada: "front",
     titulo: "Aviso verde de sucesso depois da devolução (toast)",
-    arquivo: P + "FormularioDevolucao.tsx", onde: "dentro do try de aoEnviar",
+    arquivo: P + "FormularioDevolucao.tsx", onde: "dentro do try de aoEnviar", buscar: "toast.success(`Devolução",
+    pedido: "“Personalize o aviso verde depois de concluir a devolução.”",
+    passos: ["Troque o texto entre as crases. Para inserir dados do empréstimo use <code>${emprestimo.campo}</code>."],
     antes: "toast.success(`Devolução registrada: ${emprestimo.exemplar_codigo} está disponível de novo.`);",
     depois: "toast.success(`Sucesso! O livro ${emprestimo.exemplar_titulo} foi devolvido.`);",
     opcoes: [
-      ["Verde (sucesso)", 'toast.success("...")'],
-      ["Vermelho (erro)", 'toast.error("...")'],
-      ["Amarelo (atenção)", 'toast.warning("...")'],
-      ["Azul (informação)", 'toast.info("...")']
+      ["Verde (sucesso)", "toast.success(\"...\")"],
+      ["Vermelho (erro)", "toast.error(\"...\")"],
+      ["Amarelo (atenção)", "toast.warning(\"...\")"],
+      ["Azul (informação)", "toast.info(\"...\")"],
+      ["Aviso que fica 8 segundos", "toast.success(\"Devolução registrada!\", { duration: 8000 });"],
+      ["Aviso com segunda linha", "toast.success(\"Devolução registrada!\", { description: `Livro: ${emprestimo.exemplar_titulo}` });"]
     ],
-    explica: ["<code>${...}</code> insere valores: <code>exemplar_codigo</code>, <code>exemplar_titulo</code>, <code>nome_leitor</code>.", "Só aparece se deu certo: está <b>depois do await</b>, dentro do <code>try</code>. Se a API recusar, vai para o <code>catch</code>."],
+    explica: ["Campos que dá para usar: <code>exemplar_codigo</code>, <code>exemplar_titulo</code>, <code>exemplar_autor</code>, <code>nome_leitor</code>.", "Só aparece se deu certo: está <b>depois do await</b>, dentro do <code>try</code>. Se a API recusar, vai para o <code>catch</code>."],
+    prova: "Devolva um empréstimo em aberto e mostre o aviso verde no canto da tela.",
     fala: "Usamos a biblioteca Sonner. O toast.success fica logo após o await registrarDevolucao; se a API recusar, o fluxo vai para o catch e o aviso não aparece.",
     palavras: "toast aviso sucesso verde sonner notificacao"
   },
   {
     n: "7B", cat: "mensagens", camada: "front",
-    titulo: "Aviso verde da retirada",
-    arquivo: P + "FormularioRetirada.tsx", onde: "dentro do try de aoEnviar",
+    titulo: "Aviso verde de sucesso depois da retirada",
+    arquivo: P + "FormularioRetirada.tsx", onde: "dentro do try de aoEnviar", buscar: "toast.success(`Retirada",
+    pedido: "“Personalize o aviso de sucesso do empréstimo.”",
+    passos: ["Troque o texto entre as crases. Aqui os dados vêm de <code>emprestimo</code>, que é o que a API devolveu."],
     antes: "toast.success(`Retirada registrada: ${emprestimo.exemplar_codigo} com ${emprestimo.nome_leitor}.`);",
-    palavras: "toast retirada sucesso"
+    depois: "toast.success(`Empréstimo feito! ${emprestimo.exemplar_titulo} está com ${emprestimo.nome_leitor}.`);",
+    opcoes: [["Aviso que fica 8 segundos", "toast.success(\"Empréstimo registrado!\", { duration: 8000 });"]],
+    explica: ["<code>const emprestimo = await registrarRetirada(dados)</code>: a API responde 201 com o empréstimo criado (já com título e código do livro), e usamos esses dados no aviso."],
+    prova: "Registre uma retirada de um livro disponível e mostre o aviso verde.",
+    fala: "O POST devolve o empréstimo criado com status 201; o toast usa esses dados e só aparece se a API aceitou.",
+    palavras: "toast retirada sucesso aviso verde"
   },
+  {
+    n: "10", cat: "mensagens", camada: "api",
+    titulo: "Mensagens de erro da API (e permitir data no futuro)",
+    arquivo: API, onde: "funções criar e devolver", buscar: "não pode estar no futuro",
+    pedido: "“Mude a mensagem de data no futuro.” / “Permita data no futuro.” / “Mude o status do erro.”",
+    passos: [
+      "Cada mensagem é um <code>return erro(\"...\")</code>: troque só o texto.",
+      "Para <b>permitir</b> algo que hoje é bloqueado: selecione o <code>if</code> inteiro (3 linhas) e comente com <kbd>Ctrl</kbd>+<kbd>;</kbd>.",
+      "Para mudar o status: o número depois da vírgula (sem número = 400)."
+    ],
+    antes: "if (dataEstaNoFuturo(dados.data_retirada, hoje())) {\n  return erro(\"A data de retirada não pode estar no futuro.\");\n}",
+    depois: "// if (dataEstaNoFuturo(dados.data_retirada, hoje())) {\n//   return erro(\"A data de retirada não pode estar no futuro.\");\n// }",
+    opcoes: [
+      ["Só trocar o texto", "return erro(\"Não dá para emprestar com data futura.\");"],
+      ["Trocar o status para 422", "return erro(\"A data de retirada não pode estar no futuro.\", 422);"],
+      ["Outras mensagens que existem (procure o texto)", "Data de retirada inválida · Exemplar não encontrado · já foi devolvido em · igual ou posterior à retirada"]
+    ],
+    explica: ["<code>erro()</code> vem de <code>ajudantes.ts</code>: monta <code>{ \"erro\": mensagem }</code> com o status.", "A tela mostra essa mensagem automaticamente no aviso vermelho (#23)."],
+    prova: "Em Nova retirada escolha uma data futura › Registrar: aparece a mensagem nova (ou, se comentou o if, o empréstimo é criado).",
+    fala: "As validações de negócio ficam na API; a função erro() de ajudantes.ts monta o JSON de erro com status 400 por padrão, e o frontend só exibe a mensagem.",
+    palavras: "erro status http 400 404 422 mensagem api futuro"
+  },
+  {
+    n: "23", cat: "mensagens", camada: "front",
+    titulo: "De onde vem o aviso vermelho de erro?",
+    arquivo: "apps/web/src/servicos/api.ts", onde: "função requisicao", buscar: "toast.error(mensagem); // mostra",
+    pedido: "“Quando a API recusa, quem mostra o aviso vermelho?” / “Coloque ‘Atenção:’ antes de todo erro.”",
+    passos: ["Troque a linha <code>toast.error(mensagem);</code> pela opção pedida."],
+    antes: "toast.error(mensagem); // mostra o aviso vermelho na tela",
+    depois: "toast.error(\"Atenção: \" + mensagem);",
+    opcoes: [["Mensagem quando a API está desligada (procure “Não foi possível falar”)", "const mensagem = \"O servidor está fora do ar.\";"]],
+    explica: ["Toda resposta de erro (400, 404, 409...) cai no <code>if (!resposta.ok)</code> e o <code>toast.error</code> mostra o campo <code>erro</code> do JSON.", "Por isso as telas não tratam erro: basta mudar a mensagem na API."],
+    prova: "Tente emprestar um livro já emprestado: o aviso vem com ‘Atenção:’ na frente.",
+    fala: "servicos/api.ts é o único arquivo que faz fetch; ele centraliza o tratamento de erro: se resposta.ok é falso, mostra o campo erro do JSON e lança uma exceção para a tela não seguir.",
+    palavras: "fetch erro toast vermelho api servico"
+  },
+
+  // ======================= VALOR INICIAL =======================
   {
     n: "8", cat: "valores", camada: "front",
     titulo: "Filtro da tela começar em “Em aberto” (useState)",
-    arquivo: P + "PaginaEmprestimos.tsx", onde: "hook useState de situacao",
+    arquivo: P + "PaginaEmprestimos.tsx", onde: "hook useState de situacao", buscar: "useState<SituacaoEmprestimo | typeof TODAS>(TODAS)",
+    pedido: "“Faça o filtro da tela de Empréstimos começar em ‘Em aberto’.”",
+    passos: ["Troque só o que está entre os parênteses do final: <code>(TODAS)</code> vira <code>(\"aberto\")</code>."],
     antes: "const [situacao, setSituacao] = useState<SituacaoEmprestimo | typeof TODAS>(TODAS);",
-    depois: 'const [situacao, setSituacao] = useState<SituacaoEmprestimo | typeof TODAS>("aberto");',
-    opcoes: [["Em aberto", '("aberto")'], ["Devolvidos", '("devolvido")'], ["Todas", "(TODAS)"], ["Busca já preenchida", 'const [busca, setBusca] = useState("Ana");']],
+    depois: "const [situacao, setSituacao] = useState<SituacaoEmprestimo | typeof TODAS>(\"aberto\");",
+    opcoes: [["Em aberto", "(\"aberto\")"], ["Devolvidos", "(\"devolvido\")"], ["Todas", "(TODAS)"], ["Busca já preenchida", "const [busca, setBusca] = useState(\"Ana\");"]],
     prova: "F5: o seletor já abre em ‘Em aberto’ e o F12 › Network mostra GET /api/emprestimos?situacao=aberto.",
     fala: "O argumento do useState é o valor da primeira renderização; como o useEffect depende de [situacao], a primeira busca já sai filtrada.",
     palavras: "usestate valor inicial padrao filtro aberto estado"
@@ -490,182 +763,297 @@ const ITENS = [
   {
     n: "8B", cat: "valores", camada: "front",
     titulo: "Data inicial do formulário de devolução",
-    arquivo: P + "FormularioDevolucao.tsx", onde: "useState(hoje())",
+    arquivo: P + "FormularioDevolucao.tsx", onde: "useState da dataDevolucao", buscar: "useState(hoje())",
+    pedido: "“Faça a data de devolução começar vazia.” / “...começar na data da retirada.”",
+    passos: ["Troque o <code>hoje()</code> pelo valor pedido."],
     antes: "const [dataDevolucao, setDataDevolucao] = useState(hoje());",
-    opcoes: [["Começar vazio", 'useState("")'], ["Começar na data da retirada", "useState(emprestimo.data_retirada)"]],
-    palavras: "data inicial devolucao hoje"
+    depois: "const [dataDevolucao, setDataDevolucao] = useState(\"\");",
+    opcoes: [["Começar vazio", "useState(\"\")"], ["Começar na data da retirada", "useState(emprestimo.data_retirada)"]],
+    explica: ["<code>hoje()</code> vem de <code>lib/formatar.ts</code> e devolve a data de hoje no formato do banco (AAAA-MM-DD)."],
+    prova: "Abra o modal de devolução: o campo vem vazio. Clicando em Confirmar sem data, aparece ‘Preencha a data de devolução.’",
+    fala: "O valor inicial do campo controlado vem do useState; o input mostra o estado e o onChange atualiza o estado.",
+    palavras: "data inicial devolucao hoje vazio"
   },
   {
     n: "8C", cat: "valores", camada: "front",
     titulo: "Valores iniciais do formulário de retirada",
-    arquivo: P + "FormularioRetirada.tsx", onde: "useState<NovoEmprestimo>({...})",
-    opcoes: [["Nome já preenchido", 'nome_leitor: "Ana Souza",'], ["Data vazia", 'data_retirada: "",'], ["Exemplar 1 já selecionado", "exemplar_id: 1,"]],
+    arquivo: P + "FormularioRetirada.tsx", onde: "useState dos dados", buscar: "exemplar_id: 0,",
+    pedido: "“Faça o formulário abrir com o nome preenchido.” / “...com a data vazia.”",
+    passos: ["Troque o valor da linha do campo pedido. Só uma linha muda."],
+    antes: "const [dados, setDados] = useState<NovoEmprestimo>({\n  exemplar_id: 0,\n  nome_leitor: \"\",\n  data_retirada: hoje(),\n});",
+    depois: "const [dados, setDados] = useState<NovoEmprestimo>({\n  exemplar_id: 0,\n  nome_leitor: \"Ana Souza\",\n  data_retirada: hoje(),\n});",
+    opcoes: [["Nome já preenchido", "nome_leitor: \"Ana Souza\","], ["Data vazia", "data_retirada: \"\","], ["Exemplar 1 já selecionado", "exemplar_id: 1,"]],
+    explica: ["O formulário inteiro é <b>um único estado</b> objeto <code>dados</code>. Cada campo lê <code>dados.campo</code> e o <code>onChange</code> faz <code>setDados({ ...dados, campo: valor })</code> (o <code>...</code> copia o resto)."],
+    prova: "Salve e clique em Nova retirada: o campo já vem preenchido.",
+    fala: "Os campos são controlados por um único estado dados; o valor inicial do useState define o que aparece quando o modal abre.",
     palavras: "valor inicial retirada nome data exemplar"
   },
+
+  // ======================= BUSCA E FILTRO =======================
+  {
+    n: "13", cat: "busca", camada: "front",
+    titulo: "Fazer a busca procurar também pelo autor (filtra na tela)",
+    arquivo: P + "PaginaEmprestimos.tsx", onde: "constante emprestimosFiltrados", buscar: "normalizar(e.nome_leitor).includes(termo)",
+    pedido: "“Faça a busca procurar também pelo autor.”",
+    passos: [
+      "No fim da linha do <code>nome_leitor</code>, acrescente <code>||</code> e cole a linha nova embaixo.",
+      "Atualize o placeholder (#13B) para avisar que dá para buscar pelo autor."
+    ],
+    antes: "normalizar(e.exemplar_titulo).includes(termo) ||\nnormalizar(e.exemplar_codigo).includes(termo) ||\nnormalizar(e.nome_leitor).includes(termo)",
+    depois: "normalizar(e.exemplar_titulo).includes(termo) ||\nnormalizar(e.exemplar_codigo).includes(termo) ||\nnormalizar(e.nome_leitor).includes(termo) ||\nnormalizar(e.exemplar_autor).includes(termo)",
+    opcoes: [
+      ["Só o começo do nome", "normalizar(e.nome_leitor).startsWith(termo)"],
+      ["Buscar SÓ pelo leitor (deixe só essa linha)", "(e) => normalizar(e.nome_leitor).includes(termo)"]
+    ],
+    explica: ["<code>||</code> = OU: basta um campo bater.", "<code>normalizar()</code> tira acentos e deixa minúsculo (“Lógica” acha “logica”)."],
+    prova: "Digite parte do nome de um autor na busca e mostre os empréstimos aparecendo.",
+    fala: "Essa busca é feita no React com filter sobre a lista que já veio da API; cada linha com OU é um campo pesquisado.",
+    palavras: "busca pesquisa filtro autor leitor includes"
+  },
+  {
+    n: "13C", cat: "busca", camada: "front",
+    titulo: "Tela de Exemplares: mostrar só os disponíveis",
+    arquivo: "apps/web/src/paginas/exemplares/PaginaExemplares.tsx", onde: "constante exemplaresFiltrados", buscar: "const exemplaresFiltrados",
+    pedido: "“Na tela de Exemplares, mostre só os livros disponíveis.”",
+    passos: ["No final do <code>exemplares.filter(...)</code>, troque o <code>);</code> por <code>).filter((x) =&gt; x.disponivel);</code>."],
+    antes: "const exemplaresFiltrados = exemplares.filter(\n  (x) =>\n    normalizar(x.titulo).includes(termo) ||\n    normalizar(x.autor).includes(termo) ||\n    normalizar(x.codigo).includes(termo)\n);",
+    depois: "const exemplaresFiltrados = exemplares.filter(\n  (x) =>\n    normalizar(x.titulo).includes(termo) ||\n    normalizar(x.autor).includes(termo) ||\n    normalizar(x.codigo).includes(termo)\n).filter((x) => x.disponivel);",
+    opcoes: [["Só os emprestados", ").filter((x) => !x.disponivel);"]],
+    prova: "Salve e abra Exemplares: só aparecem selos ‘Disponível’.",
+    fala: "Encadeei um segundo filter usando o campo disponivel que a API calcula.",
+    palavras: "exemplares disponiveis filtro mostrar so"
+  },
+  {
+    n: "12B", cat: "busca", camada: "front",
+    titulo: "Opções do seletor de situação (nomes e ordem)",
+    arquivo: P + "PaginaEmprestimos.tsx", onde: "<SelectContent> ao lado da busca", buscar: "Todas as situações",
+    pedido: "“Mude o nome das opções do filtro.” / “Coloque ‘Em aberto’ primeiro.”",
+    passos: ["Troque só o texto entre as tags. Para mudar a ordem, troque as linhas de lugar.", "<b>Não</b> mude os <code>value</code>: a API só aceita <code>aberto</code> e <code>devolvido</code>."],
+    antes: "<SelectItem value={TODAS}>Todas as situações</SelectItem>\n<SelectItem value=\"aberto\">Em aberto</SelectItem>\n<SelectItem value=\"devolvido\">Devolvidos</SelectItem>",
+    depois: "<SelectItem value=\"aberto\">Ainda emprestados</SelectItem>\n<SelectItem value=\"devolvido\">Já devolvidos</SelectItem>\n<SelectItem value={TODAS}>Todos</SelectItem>",
+    opcoes: [["Seletor mais largo", "<SelectTrigger className=\"w-60\" aria-label=\"Filtrar por situação\">"]],
+    prova: "Salve e abra o seletor ao lado da busca.",
+    fala: "O texto é só o que aparece; o value é o que vai para o estado situacao e, daí, para a API como ?situacao=.",
+    palavras: "select opcoes dropdown seletor filtro"
+  },
+  {
+    n: "12", cat: "busca", camada: "api",
+    titulo: "Filtro na API: como funciona e como criar um filtro por leitor",
+    arquivo: API, onde: "função listar", buscar: "if (situacao) {",
+    pedido: "“Como funciona o filtro de situação?” / “Crie um filtro por leitor na API.”",
+    passos: [
+      "Cole o bloco do leitor <b>logo depois</b> do <code>if (situacao) { ... }</code> e <b>antes</b> da linha do <code>ORDER BY</code>.",
+      "Troque a linha <code>banco.query(sql).all()</code> por <code>banco.query(sql).all(...params)</code>."
+    ],
+    antes: "const linhas = banco.query(sql).all() as LinhaDoBanco[];",
+    pedidos: [
+      { p: "Filtro por leitor (cole depois do if (situacao) {...})", c: "const leitor = url.searchParams.get(\"leitor\");\nconst params: string[] = [];\nif (leitor) {\n  sql = sql + (sql.includes(\"WHERE\") ? \" AND\" : \" WHERE\") + \" e.nome_leitor LIKE ?\";\n  params.push(`%${leitor}%`);\n}" },
+      { p: "E a linha da consulta passa a ser", c: "const linhas = banco.query(sql).all(...params) as LinhaDoBanco[];" }
+    ],
+    explica: ["A tela manda <code>?situacao=aberto</code> e a API vira <code>WHERE e.data_devolucao IS NULL</code> (devolvido = <code>IS NOT NULL</code>).", "<code>LIKE ?</code> com <code>%texto%</code> = “contém”. O <code>?</code> evita SQL Injection."],
+    prova: "Abra localhost:3333/api/emprestimos?leitor=rafael (só aparece o Rafael Lima) e depois ?situacao=aberto&leitor=rafael (só os 3 em aberto dele).",
+    fala: "O filtro vira parte do WHERE. Uso LIKE com ? (prepared statement) para o texto do usuário nunca ser colado direto no SQL, evitando SQL Injection.",
+    palavras: "filtro situacao where query string sql injection like leitor"
+  },
+
+  // ======================= TABELA =======================
+  {
+    n: "18", cat: "tabela", camada: "front",
+    titulo: "Colunas da tabela: renomear, tirar, mudar de lugar, criar",
+    arquivo: P + "PaginaEmprestimos.tsx", onde: "<TableHeader> (cabeçalhos) e <TableCell> (linhas)", buscar: "<TableHead>Leitor</TableHead>",
+    pedido: "“Troque Leitor por Aluno.” / “Tire a coluna Devolução.” / “Coloque o Autor numa coluna separada.”",
+    passos: [
+      "Cabeçalhos são os <code>&lt;TableHead&gt;</code>; as células de cada linha são os <code>&lt;TableCell&gt;</code> logo abaixo, <b>na mesma ordem</b>.",
+      "Se mexer na quantidade de colunas, ajuste o <code>colSpan={7}</code> (procure <code>colSpan</code>) para o novo total."
+    ],
+    antes: "<TableHead className=\"pl-4\">Código</TableHead>\n<TableHead>Livro</TableHead>\n<TableHead>Leitor</TableHead>\n<TableHead>Retirada</TableHead>\n<TableHead>Devolução</TableHead>\n<TableHead>Situação</TableHead>",
+    pedidos: [
+      { p: "Renomear “Leitor” para “Aluno” (só o cabeçalho muda)", c: "<TableHead>Aluno</TableHead>" },
+      { p: "Tirar a coluna Devolução: apague estas 2 linhas e troque colSpan={7} por colSpan={6}", c: "<TableHead>Devolução</TableHead>\n<TableCell className=\"tabular-nums\">{formatarData(e.data_devolucao)}</TableCell>" },
+      { p: "Autor em coluna própria: cabeçalho depois de Livro, célula depois da célula do livro, apague a linha do autor de dentro da célula Livro e use colSpan={8}", c: "<TableHead>Autor</TableHead>\n\n<TableCell>{e.exemplar_autor}</TableCell>" },
+      { p: "Trocar Retirada e Devolução de lugar: inverta os 2 TableHead E as 2 TableCell", c: "<TableHead>Devolução</TableHead>\n<TableHead>Retirada</TableHead>\n\n<TableCell className=\"tabular-nums\">{formatarData(e.data_devolucao)}</TableCell>\n<TableCell className=\"tabular-nums\">{formatarData(e.data_retirada)}</TableCell>" }
+    ],
+    explica: ["O <code>colSpan</code> é da linha de “lista vazia”: ela ocupa todas as colunas."],
+    prova: "Salve e mostre a tabela com a coluna alterada.",
+    fala: "Cada TableHead é um cabeçalho e cada TableCell uma célula; a ordem dos dois precisa bater. O colSpan da mensagem de lista vazia ocupa todas as colunas.",
+    palavras: "coluna tabela cabecalho renomear esconder nova tirar"
+  },
+  {
+    n: "24", cat: "tabela", camada: "front",
+    titulo: "Formato da data na tela (e “Pendente” quando não devolveu)",
+    arquivo: "apps/web/src/lib/formatar.ts", onde: "função formatarData", buscar: "return `${dia}/${mes}/${ano}`",
+    pedido: "“Mostre a data em outro formato.” / “Quando não foi devolvido, escreva ‘Pendente’ em vez do traço.”",
+    passos: ["Troque o <code>return</code> do formato. Para o traço, troque o <code>return \"—\";</code> (fica logo acima)."],
+    antes: "return `${dia}/${mes}/${ano}`;",
+    depois: "return `${dia}-${mes}-${ano}`;",
+    opcoes: [
+      ["Sem devolução mostra “Pendente” (troque o return \"—\")", "return \"Pendente\";"],
+      ["Só dia e mês", "return `${dia}/${mes}`;"],
+      ["Ano com 2 dígitos", "return `${dia}/${mes}/${ano.slice(2)}`;"]
+    ],
+    explica: ["O banco guarda <code>AAAA-MM-DD</code>; a tela só formata. <code>split(\"-\")</code> separa ano, mês e dia."],
+    aviso: "Esta função é usada em todas as datas da tela: a mudança vale para a tabela inteira.",
+    prova: "Salve e mostre as colunas Retirada e Devolução.",
+    fala: "O banco guarda AAAA-MM-DD porque assim comparar texto é comparar data; a conversão para o formato brasileiro é só na exibição, em lib/formatar.ts.",
+    palavras: "data formato pendente traco devolucao exibir"
+  },
+  {
+    n: "19", cat: "tabela", camada: "front",
+    titulo: "Seletor de livros da retirada: esconder ou bloquear emprestados",
+    arquivo: P + "FormularioRetirada.tsx", onde: "<SelectContent> do campo Exemplar", buscar: "(emprestado)",
+    pedido: "“Não deixe escolher livro emprestado na retirada.” / “Por que mostra os emprestados?”",
+    passos: [
+      "Opção 1 (aparece cinza e não deixa clicar): acrescente <code>disabled={!exemplar.disponivel}</code> no <code>&lt;SelectItem&gt;</code>.",
+      "Opção 2 (some da lista): troque <code>exemplares.map</code> por <code>exemplares.filter((x) =&gt; x.disponivel).map</code>."
+    ],
+    antes: "<SelectItem key={exemplar.id} value={String(exemplar.id)}>",
+    depois: "<SelectItem key={exemplar.id} value={String(exemplar.id)} disabled={!exemplar.disponivel}>",
+    opcoes: [
+      ["Esconder os emprestados", "{exemplares.filter((x) => x.disponivel).map((exemplar) => ("],
+      ["Texto “(emprestado)” vira “(indisponível)”", "<span className=\"text-muted-foreground\"> (indisponível)</span>"],
+      ["Mostrar o autor na opção", "{exemplar.codigo} · {exemplar.titulo} — {exemplar.autor}"]
+    ],
+    explica: ["Hoje mostra todos <b>de propósito</b>: quem decide é a API (responde 409 e aparece o aviso vermelho)."],
+    aviso: "Mesmo escondendo na tela, a regra continua na API. Explique: a tela só ajuda, quem garante é o backend.",
+    prova: "Abra Nova retirada e mostre os emprestados cinza (ou sumidos).",
+    fala: "Deixamos aparecer de propósito para mostrar que a regra está na API. Se bloquear na tela, é só uma ajuda ao usuário; a garantia continua no backend e no banco.",
+    palavras: "select exemplares emprestado esconder bloquear desabilitar"
+  },
+
+  // ======================= REGRAS =======================
   {
     n: "9", cat: "regras", camada: "api",
     titulo: "Regra “um empréstimo aberto por vez” (erro 409)",
-    arquivo: "apps/api/src/rotas/emprestimos.ts", onde: "função criar, passo 4",
-    explica: ["Consulta <code>WHERE exemplar_id = ? AND data_devolucao IS NULL</code>. Se achar, devolve <b>409 Conflict</b> dizendo com quem está.", "Para mudar a mensagem: edite o texto do <code>erro(...)</code>."],
-    prova: "Em ‘Nova retirada’, escolha um livro marcado ‘(emprestado)’: aparece o aviso vermelho.",
+    arquivo: API, onde: "função criar, passo 4", buscar: "// 4. REGRA: o exemplar já tem",
+    pedido: "“Mostre onde vocês impedem emprestar um livro que já está emprestado.” / “Mude essa mensagem.”",
+    passos: [
+      "A consulta logo abaixo procura um empréstimo desse exemplar <b>sem</b> data de devolução.",
+      "Para mudar a mensagem, troque o texto do <code>return erro(...)</code>; para mudar o status, troque o <code>409</code>."
+    ],
+    antes: "return erro(\n  `O exemplar ${exemplar.codigo} já está emprestado para ${emAberto.nome_leitor} ` +\n    `desde ${formatarData(emAberto.data_retirada)}. Registre a devolução antes de emprestar de novo.`,\n  409\n);",
+    depois: "return erro(`Livro ${exemplar.codigo} indisponível: está com ${emAberto.nome_leitor}.`, 409);",
+    prova: "Nova retirada › escolha um exemplar com ‘(emprestado)’ › Registrar: aviso vermelho. No F12 › Network o POST aparece com status 409.",
+    fala: "Antes do INSERT a API consulta se existe empréstimo do exemplar com data_devolucao IS NULL. Se existe, responde 409 Conflict: o pedido é válido, mas conflita com o estado atual do banco.",
     palavras: "409 conflito emprestado duplicado regra"
   },
   {
-    n: "10", cat: "mensagens", camada: "api",
-    titulo: "Mudar mensagens de erro ou o status HTTP da API",
-    arquivo: "apps/api/src/rotas/emprestimos.ts", onde: "cada return erro('...') da função criar/devolver",
-    explica: ["Cada <code>return erro(\"...\")</code> é uma mensagem do aviso vermelho da tela.", "O 2º parâmetro é o status (sem nada = 400).", "Para <b>permitir data futura</b>: apague o <code>if</code> do <code>dataEstaNoFuturo</code>."],
-    depois: 'return erro("A data de retirada não pode estar no futuro.", 422);',
-    prova: "localhost:3333/api/docs (Scalar) › POST /api/emprestimos.",
-    palavras: "erro status http 400 404 422 mensagem api futuro"
+    n: "11C", cat: "regras", camada: "api",
+    titulo: "Nova regra: limite de livros por leitor",
+    arquivo: API, onde: "função criar, antes do passo 5", buscar: "// 5. REGRA: a retirada não pode",
+    pedido: "“Um leitor só pode ter 3 livros emprestados ao mesmo tempo.”",
+    passos: [
+      "Cole o código <b>logo acima</b> da linha <code>// 5. REGRA: a retirada não pode ser antes...</code>.",
+      "Troque o <code>3</code> pelo limite pedido."
+    ],
+    depois: "const { total } = banco\n  .query(\"SELECT COUNT(*) AS total FROM emprestimos WHERE nome_leitor = ? AND data_devolucao IS NULL\")\n  .get(String(dados.nome_leitor).trim()) as { total: number };\nif (total >= 3) {\n  return erro(`${dados.nome_leitor} já está com ${total} livros. Devolva um antes de pegar outro.`, 409);\n}",
+    explica: ["<code>COUNT(*)</code> conta quantos empréstimos em aberto o leitor tem.", "O <code>?</code> recebe o nome com segurança (prepared statement)."],
+    prova: "Nos dados de exemplo, Rafael Lima, Rodrigo Brito e Eduardo Ramos já estão com 3 livros em aberto. Faça uma Nova retirada para ‘Rafael Lima’: aparece ‘Rafael Lima já está com 3 livros…’. Para outro nome, funciona.",
+    fala: "Antes de gravar, conto com COUNT(*) os empréstimos em aberto daquele leitor; se passar do limite, a API responde 409 e a tela mostra a mensagem.",
+    palavras: "limite maximo livros leitor quantidade regra nova count"
   },
   {
     n: "11", cat: "regras", camada: "api",
-    titulo: "Nova regra: prazo máximo de 14 dias",
-    arquivo: "apps/api/src/rotas/emprestimos.ts", onde: "função devolver, antes do UPDATE",
+    titulo: "Nova regra: prazo máximo de 14 dias na devolução",
+    arquivo: API, onde: "função devolver, antes do passo 4", buscar: "// 4. REGRA: devolução igual",
+    pedido: "“Agora um empréstimo só pode durar 14 dias. Como faz?”",
+    passos: [
+      "Cole o código <b>logo acima</b> da linha <code>// 4. REGRA: devolução igual ou depois da retirada.</code> (dentro da função <code>devolver</code>).",
+      "Para mudar o prazo, troque os dois <code>14</code>."
+    ],
     depois: "const dias = (Date.parse(dados.data_devolucao) - Date.parse(emprestimo.data_retirada)) / 86400000;\nif (dias > 14) {\n  return erro(`Devolução com atraso: ${dias} dias (máximo 14).`);\n}",
-    explica: ["Se for só um <b>aviso</b> e não um bloqueio, faça na tela com <code>toast.warning</code>."],
+    explica: ["<code>Date.parse</code> transforma a data em milissegundos; a diferença dividida por 86400000 (ms em um dia) dá os dias.", "Se for só um <b>aviso</b> e não um bloqueio, faça na tela com <code>toast.warning</code>."],
+    prova: "Devolva um empréstimo antigo com a data de hoje: aparece ‘Devolução com atraso’. Com uma data dentro do prazo, funciona.",
+    fala: "Calculei a diferença em dias entre retirada e devolução e, se passar do prazo, a API recusa com 400 antes do UPDATE.",
     palavras: "prazo dias atraso multa limite regra nova"
   },
   {
     n: "11B", cat: "regras", camada: "api",
-    titulo: "Mudar uma regra de data",
-    arquivo: "apps/api/src/regras/emprestimos.ts", onde: "devolucaoEhValida / dataEstaNoFuturo",
-    explica: ["Datas são texto <code>AAAA-MM-DD</code>: nesse formato, comparar texto = comparar data.", "Devolução só <b>depois</b> (não no mesmo dia): troque <code>&gt;=</code> por <code>&gt;</code>."],
+    titulo: "Mudar uma regra de data (devolução no mesmo dia)",
+    arquivo: "apps/api/src/regras/emprestimos.ts", onde: "função devolucaoEhValida", buscar: "return dataDevolucao >= dataRetirada",
+    pedido: "“A devolução não pode ser no mesmo dia da retirada.”",
+    passos: [
+      "Troque <code>&gt;=</code> por <code>&gt;</code>.",
+      "Ajuste a mensagem em <code>rotas/emprestimos.ts</code> (procure “igual ou posterior à retirada”) para “deve ser depois da retirada”."
+    ],
     antes: "return dataDevolucao >= dataRetirada;",
     depois: "return dataDevolucao > dataRetirada;",
-    aviso: "O CHECK do banco (criar-tabelas.ts) continua exigindo >=. Para a regra ser igual nos dois lugares, ajuste lá também.",
-    palavras: "data regra maior igual futuro comparar"
+    explica: ["Datas são texto <code>AAAA-MM-DD</code>: nesse formato, comparar texto = comparar data."],
+    aviso: "O CHECK do banco (criar-tabelas.ts) continua aceitando o mesmo dia (>=). Como a API barra antes, funciona; se perguntarem, diga que para ficar igual no banco seria preciso mudar o CHECK e recriar o banco.",
+    prova: "Tente devolver com a mesma data da retirada: a API recusa.",
+    fala: "As regras puras ficam isoladas em regras/emprestimos.ts; comparar texto AAAA-MM-DD funciona porque a ordem alfabética é a ordem cronológica.",
+    palavras: "data regra maior igual mesmo dia comparar"
   },
   {
-    n: "12", cat: "busca", camada: "api",
-    titulo: "Filtro por situação (feito no servidor)",
-    arquivo: "apps/api/src/rotas/emprestimos.ts", onde: "função listar, if (situacao)",
-    explica: ["A tela manda <code>?situacao=aberto</code> e a API vira <code>WHERE e.data_devolucao IS NULL</code>.", "Filtro novo (ex.: <code>?leitor=Ana</code>): use <code>LIKE ?</code> passando <code>`%${leitor}%`</code> no <code>.all(...)</code>; nunca cole texto do usuário no SQL (SQL Injection). Se já tiver WHERE, use AND."],
-    palavras: "filtro situacao where query string sql injection like"
+    n: "25", cat: "regras", camada: "banco", semAuto: true,
+    titulo: "Adicionar um campo novo (ex.: observação) — o pedido mais trabalhoso",
+    arquivo: "6 arquivos (banco, tipos, API, formulário, tabela)", onde: "siga a ordem dos passos",
+    pedido: "“Adicione um campo de observação no empréstimo.”",
+    passos: [
+      "<b>Banco</b>: em <code>apps/api/src/banco/criar-tabelas.ts</code>, procure <code>data_devolucao TEXT,</code> e cole embaixo <code>observacao     TEXT,</code>.",
+      "<b>Recriar o banco</b>: pare o <code>bun run dev</code> (<kbd>Ctrl</kbd>+<kbd>C</kbd>), apague <code>apps/api/biblioteca.sqlite</code>, rode <code>bun run banco:popular</code> e depois <code>bun run dev</code>.",
+      "<b>Tipo</b>: em <code>packages/tipos/index.ts</code>, dentro de <code>type Emprestimo</code>, cole <code>observacao: string | null;</code>.",
+      "<b>API</b>: em <code>apps/api/src/rotas/emprestimos.ts</code>, procure <code>INSERT INTO emprestimos</code> e troque as 2 linhas pelo código 1 abaixo.",
+      "<b>Formulário</b>: em <code>FormularioRetirada.tsx</code>, acrescente <code>observacao: \"\",</code> no <code>useState</code> dos dados e cole o código 2 depois do campo de nome.",
+      "<b>Tabela</b>: em <code>PaginaEmprestimos.tsx</code>, crie o cabeçalho e a célula (código 3) e troque <code>colSpan={7}</code> por <code>colSpan={8}</code>.",
+      "Salve tudo com <kbd>Ctrl</kbd>+<kbd>S</kbd>."
+    ],
+    pedidos: [
+      { p: "1. API: INSERT com a coluna nova (rotas/emprestimos.ts)", c: "const resultado = banco\n  .query(\"INSERT INTO emprestimos (exemplar_id, nome_leitor, data_retirada, observacao) VALUES (?, ?, ?, ?)\")\n  .run(exemplar.id, String(dados.nome_leitor).trim(), dados.data_retirada, dados.observacao || null);" },
+      { p: "2. Formulário: campo novo (FormularioRetirada.tsx)", c: "<Campo rotulo=\"Observação\">\n  <Input\n    placeholder=\"Opcional\"\n    aria-label=\"Observação\"\n    value={dados.observacao ?? \"\"}\n    onChange={(e) => setDados({ ...dados, observacao: e.target.value })}\n  />\n</Campo>" },
+      { p: "3. Tabela: cabeçalho (depois de Situação) e célula (depois do SeloSituacao)", c: "<TableHead>Observação</TableHead>\n\n<TableCell>{e.observacao}</TableCell>" }
+    ],
+    explica: ["O <code>packages/tipos</code> é o contrato: ao mudar o tipo, o TypeScript avisa nos dois lados o que falta ajustar.", "<code>|| null</code> grava vazio como NULL no banco."],
+    aviso: "Sem apagar o biblioteca.sqlite, a coluna nova não é criada (por causa do IF NOT EXISTS) e a API dá erro.",
+    prova: "Faça uma retirada com observação e mostre a coluna nova na tabela. Em localhost:3333/api/emprestimos o campo observacao aparece no JSON.",
+    fala: "Um campo novo passa por todas as camadas: a coluna no SQLite, o tipo compartilhado em packages/tipos, o INSERT na API e o estado e o JSX no React.",
+    palavras: "campo novo coluna nova adicionar observacao telefone banco tipo"
   },
+
+  // ======================= PERGUNTAS-ARMADILHA =======================
   {
-    n: "12B", cat: "busca", camada: "front",
-    titulo: "Opções do seletor de situação",
-    arquivo: P + "PaginaEmprestimos.tsx", onde: "<SelectContent>",
-    explica: ["O texto entre as tags é o que aparece; o <code>value</code> vai para a API.", "Para mudar a ordem, troque as linhas de lugar. <b>Não</b> mude os <code>value</code>: a API só aceita aberto/devolvido."],
-    antes: '<SelectItem value="aberto">Em aberto</SelectItem>',
-    depois: '<SelectItem value="aberto">Ainda com o leitor</SelectItem>',
-    palavras: "select opcoes dropdown seletor"
-  },
-  {
-    n: "13", cat: "busca", camada: "front",
-    titulo: "Campos da busca (filtra na tela)",
-    arquivo: P + "PaginaEmprestimos.tsx", onde: "constante emprestimosFiltrados",
-    explica: ["Cada linha com <code>||</code> (OU) é um campo pesquisado.", "<code>normalizar()</code> tira acentos e deixa minúsculo."],
-    opcoes: [["Buscar também pelo autor", "|| normalizar(e.exemplar_autor).includes(termo)"], ["Buscar só pelo leitor", "(e) => normalizar(e.nome_leitor).includes(termo)"]],
-    palavras: "busca pesquisa filtro autor leitor includes"
-  },
-  {
-    n: "13B", cat: "textos", camada: "front",
-    titulo: "Texto de dica (placeholder) da busca",
-    arquivo: P + "PaginaEmprestimos.tsx", onde: "<Input placeholder=...>",
-    antes: 'placeholder="Buscar por título, código ou leitor..."',
-    depois: 'placeholder="Buscar por título, autor, código ou leitor..."',
-    palavras: "placeholder dica busca"
-  },
-  {
-    n: "13C", cat: "busca", camada: "front",
-    titulo: "Busca de exemplares / mostrar só disponíveis",
-    arquivo: "apps/web/src/paginas/exemplares/PaginaExemplares.tsx", onde: "constante exemplaresFiltrados",
-    depois: ".filter((x) => x.disponivel)",
-    explica: ["Acrescente <code>.filter((x) =&gt; x.disponivel)</code> no final para mostrar só os disponíveis."],
-    palavras: "exemplares disponiveis filtro busca"
-  },
-  {
-    n: "14", cat: "armadilha", camada: "banco",
+    n: "14", cat: "armadilha", camada: "banco", soExplicar: true,
     titulo: "Por que a regra está na API E no banco?",
-    arquivo: "apps/api/src/banco/criar-tabelas.ts", onde: "índice um_emprestimo_aberto_por_exemplar",
-    explica: ["<b>API</b>: confere antes e devolve mensagem humana (“já está emprestado para Fulano desde...”) com 409.", "<b>Banco</b>: o índice único parcial <code>WHERE data_devolucao IS NULL</code> garante a regra mesmo com dois pedidos ao mesmo tempo (condição de corrida) ou inserção direta por SQL.", "Mesmo raciocínio para o <code>CHECK (data_devolucao &gt;= data_retirada)</code>."],
-    aviso: "Mudanças nas tabelas só valem num banco novo (IF NOT EXISTS): pare a API, apague apps/api/biblioteca.sqlite e rode bun run banco:popular.",
+    arquivo: "apps/api/src/banco/criar-tabelas.ts", onde: "índice um_emprestimo_aberto_por_exemplar", buscar: "um_emprestimo_aberto_por_exemplar",
+    pedido: "“Por que vocês validam ‘um empréstimo aberto por vez’ na API e também no banco?”",
+    passos: ["Mostre primeiro a validação na API (#9) e depois este índice."],
+    codigo: "CREATE UNIQUE INDEX IF NOT EXISTS um_emprestimo_aberto_por_exemplar\nON emprestimos (exemplar_id)\nWHERE data_devolucao IS NULL",
+    pedidos: [{ p: "“E se a API não checasse?” O banco recusa e o index.ts traduz o erro (ajudantes.ts › traduzirErroDoBanco)", c: "\"Este exemplar já tem um empréstimo em aberto. Registre a devolução antes de emprestar de novo.\" (409)" }],
+    explica: ["<b>API</b>: confere antes e devolve uma mensagem humana com 409.", "<b>Banco</b>: o índice único <b>parcial</b> só vale para linhas com <code>data_devolucao IS NULL</code>, então o mesmo exemplar pode ter vários empréstimos devolvidos, mas só um aberto.", "Mesmo raciocínio para o <code>CHECK (data_devolucao &gt;= data_retirada)</code>."],
+    fala: "A API valida antes para dar uma mensagem clara com status 409. O índice único parcial no SQLite é a última barreira: garante a regra mesmo se dois pedidos chegarem ao mesmo tempo ou se alguém inserir direto no banco.",
     palavras: "indice unique parcial check corrida integridade banco"
   },
   {
-    n: "15", cat: "armadilha", camada: "api",
+    n: "15", cat: "armadilha", camada: "api", soExplicar: true,
     titulo: "Como a tela sabe se o livro está Disponível?",
-    arquivo: "apps/api/src/rotas/exemplares.ts", onde: "SQL_EXEMPLARES (NOT EXISTS)",
-    explica: ["Não existe coluna <code>disponivel</code>: é calculada pelo <code>NOT EXISTS</code> (há empréstimo desse exemplar sem devolução?).", "O SQLite devolve 1/0 e a rota converte para true/false (<code>linha.disponivel === 1</code>)."],
+    arquivo: "apps/api/src/rotas/exemplares.ts", onde: "SQL_EXEMPLARES", buscar: "NOT EXISTS",
+    pedido: "“De onde vem o Disponível / Emprestado? Tem uma coluna no banco?”",
+    codigo: "NOT EXISTS (\n  SELECT 1 FROM emprestimos e\n  WHERE e.exemplar_id = x.id AND e.data_devolucao IS NULL\n) AS disponivel",
+    explica: ["Não existe coluna <code>disponivel</code>: é calculada a cada consulta.", "O SQLite devolve 1/0 e a rota converte para true/false (<code>linha.disponivel === 1</code>)."],
+    prova: "Abra localhost:3333/api/exemplares e mostre o \"disponivel\": true/false no JSON.",
+    fala: "Para cada exemplar, uma subconsulta NOT EXISTS verifica se há empréstimo dele sem data de devolução. Assim a disponibilidade nunca fica desatualizada, porque é calculada na hora.",
     palavras: "disponivel not exists subconsulta booleano"
   },
   {
-    n: "16", cat: "armadilha", camada: "api",
+    n: "16", cat: "armadilha", camada: "api", soExplicar: true,
     titulo: "Onde fica a coluna “situacao” no banco?",
-    arquivo: "apps/api/src/regras/emprestimos.ts", onde: "função calcularSituacao",
-    explica: ["<b>Não existe</b>. É calculada: <code>data_devolucao</code> null → “aberto”; preenchida → “devolvido”.", "Vantagem: impossível ficar inconsistente."],
-    palavras: "situacao coluna calculada aberto devolvido"
+    arquivo: "apps/api/src/regras/emprestimos.ts", onde: "função calcularSituacao", buscar: "export function calcularSituacao",
+    pedido: "“Onde está guardada a situação aberto/devolvido?”",
+    codigo: "export function calcularSituacao(dataDevolucao: string | null): SituacaoEmprestimo {\n  if (dataDevolucao === null) {\n    return \"aberto\";\n  }\n  return \"devolvido\";\n}",
+    explica: ["<b>Não existe</b> coluna. É calculada: <code>data_devolucao</code> null → “aberto”; preenchida → “devolvido”.", "Vantagem: impossível ficar inconsistente (ter data de devolução e estar “aberto”)."],
+    prova: "Mostre em criar-tabelas.ts que a tabela emprestimos não tem coluna situacao, e no JSON de /api/emprestimos que ela aparece.",
+    fala: "A situação é um dado derivado: a API calcula a partir da data de devolução antes de responder. Guardar no banco criaria o risco de dois campos dizerem coisas diferentes.",
+    palavras: "situacao coluna calculada aberto devolvido derivado"
   },
   {
-    n: "T", cat: "armadilha", camada: "front",
+    n: "T", cat: "armadilha", camada: "front", soExplicar: true,
     titulo: "Para que serve a pasta packages/tipos?",
-    arquivo: "packages/tipos/index.ts", onde: "tipos Emprestimo, EmprestimoDetalhado, NovoEmprestimo",
-    explica: ["É o contrato TypeScript compartilhado entre <code>apps/api</code> e <code>apps/web</code>. Se mudar um campo, o compilador acusa nas duas pontas."],
-    palavras: "tipos typescript monorepo contrato packages"
-  },
-  {
-    n: "19", cat: "armadilha", camada: "front",
-    titulo: "Por que o Select de retirada mostra livros emprestados?",
-    arquivo: P + "FormularioRetirada.tsx", onde: "<SelectContent> com exemplares.map",
-    explica: ["De propósito: quem decide é a API (responde 409 e aparece o aviso vermelho)."],
-    opcoes: [["Esconder os emprestados", "exemplares.filter((x) => x.disponivel).map"], ["Mostrar o autor na opção", "{exemplar.codigo} · {exemplar.titulo} — {exemplar.autor}"]],
-    palavras: "select exemplares emprestado esconder"
-  },
-  {
-    n: "17", cat: "textos", camada: "front",
-    titulo: "Contador “X empréstimos”",
-    arquivo: P + "PaginaEmprestimos.tsx", onde: "<p className=\"ml-auto ...\">",
-    explica: ["O <code>? :</code> escolhe singular ou plural. Troque “empréstimo”/“empréstimos” por “registro”/“registros”."],
-    palavras: "contador quantidade plural singular"
-  },
-  {
-    n: "18", cat: "tabela", camada: "front",
-    titulo: "Renomear, reordenar, esconder ou criar coluna da tabela",
-    arquivo: P + "PaginaEmprestimos.tsx", onde: "<TableHeader> e <TableCell>",
-    explica: [
-      "<b>Renomear</b>: troque o texto do <code>&lt;TableHead&gt;</code> (ex.: “Leitor” → “Aluno”).",
-      "<b>Reordenar</b>: mude a ordem dos <code>&lt;TableHead&gt;</code> e, na <b>mesma ordem</b>, dos <code>&lt;TableCell&gt;</code>.",
-      "<b>Esconder</b>: apague o <code>TableHead</code> e o <code>TableCell</code> correspondente e diminua o <code>colSpan={7}</code>.",
-      "<b>Nova coluna</b>: <code>&lt;TableHead&gt;Autor&lt;/TableHead&gt;</code> + <code>&lt;TableCell&gt;{e.exemplar_autor}&lt;/TableCell&gt;</code> e aumente o colSpan."
-    ],
-    palavras: "coluna tabela cabecalho renomear esconder nova"
-  },
-  {
-    n: "20", cat: "cores", camada: "front",
-    titulo: "Cores/textos do selo Disponível / Emprestado",
-    arquivo: "apps/web/src/paginas/exemplares/PaginaExemplares.tsx", onde: "Badge dentro da tabela",
-    antes: 'className="border-amber-200 bg-amber-50 text-amber-700"',
-    depois: 'className="border-red-200 bg-red-50 text-red-700"',
-    explica: ["Padrão Tailwind: <code>border-COR-200 bg-COR-50 text-COR-700</code>."],
-    palavras: "selo badge disponivel emprestado cor"
-  },
-  {
-    n: "21", cat: "cores", camada: "front",
-    titulo: "Selo “Em aberto” / “Devolvido” da tabela",
-    arquivo: "apps/web/src/components/SeloSituacao.tsx", onde: "constante APARENCIA",
-    antes: 'aberto: { texto: "Em aberto", classes: "bg-amber-50 text-amber-700 border-amber-200" },',
-    depois: 'aberto: { texto: "Emprestado", classes: "bg-red-50 text-red-700 border-red-200" },',
-    palavras: "selo badge situacao cor aberto devolvido"
-  },
-  {
-    n: "22", cat: "textos", camada: "front",
-    titulo: "Menu lateral (nomes, ordem, ícones)",
-    arquivo: "apps/web/src/components/Layout.tsx", onde: "constante ITENS_MENU",
-    antes: '{ endereco: "/", texto: "Empréstimos", icone: BookOpen },',
-    depois: '{ endereco: "/", texto: "Retiradas", icone: BookOpen },',
-    explica: ["Ordem: troque as linhas de lugar. Ícone: outro do lucide-react (importe no topo)."],
-    palavras: "menu lateral navegacao sidebar"
-  },
-  {
-    n: "23", cat: "mensagens", camada: "front",
-    titulo: "De onde vem o aviso vermelho de erro?",
-    arquivo: "apps/web/src/servicos/api.ts", onde: "função requisicao, if (!resposta.ok)",
-    explica: ["Toda resposta de erro (400, 404, 409...) cai aqui e o <code>toast.error</code> mostra o campo <code>erro</code> do JSON.", "Por isso basta mudar a mensagem na API que a tela mostra."],
-    depois: 'toast.error("Atenção: " + mensagem);',
-    palavras: "fetch erro toast vermelho api servico"
+    arquivo: "packages/tipos/index.ts", onde: "tipos Emprestimo, EmprestimoDetalhado, NovoEmprestimo", buscar: "export type Emprestimo",
+    pedido: "“Para que serve o packages/tipos no monorepo?”",
+    codigo: "export type NovoEmprestimo = Omit<Emprestimo, \"id\" | \"data_devolucao\">;",
+    explica: ["É o contrato TypeScript compartilhado entre <code>apps/api</code> e <code>apps/web</code>.", "<code>Omit</code> = o mesmo tipo sem alguns campos (o formulário não manda id nem data de devolução)."],
+    prova: "Troque o nome de um campo em Emprestimo e mostre o erro do TypeScript aparecendo nos dois lados (depois desfaça com Ctrl+Z).",
+    fala: "É o contrato compartilhado: se mudarmos um campo, o compilador acusa imediatamente na API e no site, porque os dois importam o mesmo tipo.",
+    palavras: "tipos typescript monorepo contrato packages omit"
   }
 ];
 
@@ -766,8 +1154,9 @@ function parseQuery(q) {
 
 ITENS.forEach((it) => {
   it._title = norm([it.titulo, it.palavras, EXTRA[it.n], CATS[it.cat]].filter(Boolean).join(" "));
-  it._text = norm([it.n, "#" + it.n, it.titulo, it.arquivo, it.onde, it.pedido, it.antes, it.depois,
-    (it.opcoes || []).flat().join(" "), strip((it.explica || []).join(" ")), it.prova, it.fala, it.aviso,
+  it._text = norm([it.n, "#" + it.n, it.titulo, it.arquivo, it.onde, it.buscar, it.pedido, it.antes, it.depois, it.codigo,
+    (it.opcoes || []).flat().join(" "), (it.pedidos || []).map((x) => x.p + " " + x.c).join(" "),
+    strip((it.passos || []).join(" ")), strip((it.explica || []).join(" ")), it.prova, it.fala, it.aviso,
     it.palavras, EXTRA[it.n], CATS[it.cat], LAYERS[it.camada]].filter(Boolean).join(" "));
 });
 
@@ -815,15 +1204,32 @@ function codeBlock(label, code, kind) {
 
 function card(it, open) {
   const parts = [];
-  if (it.pedido) parts.push(`<p><b>O professor pede:</b> ${esc(it.pedido)}</p>`);
-  if (it.explica) parts.push(`<div><h4>Como funciona</h4><ul>${it.explica.map((e) => `<li>${e}</li>`).join("")}</ul></div>`);
-  if (it.antes || it.depois) {
-    parts.push(`<div class="grid2">${it.antes ? codeBlock("Antes", it.antes, "d") : ""}${it.depois ? codeBlock("Depois", it.depois, "a") : ""}</div>`);
+  const nomeArquivo = (it.arquivo || "").split("/").pop();
+  if (it.pedido) parts.push(`<p class="ask"><b>O professor pode pedir:</b> ${esc(it.pedido)}</p>`);
+
+  // passo a passo: abrir arquivo → procurar → passos do cartão → salvar
+  const steps = [];
+  if (!it.semAuto) {
+    steps.push(`Abra o arquivo: <kbd>Ctrl</kbd>+<kbd>P</kbd> e digite <code>${esc(nomeArquivo)}</code> <span class="faint">(${esc(it.arquivo)})</span>.`);
+    if (it.buscar) steps.push(`Aperte <kbd>Ctrl</kbd>+<kbd>F</kbd> e procure: <code>${esc(it.buscar)}</code>`);
   }
+  (it.passos || []).forEach((x) => steps.push(x));
+  if (!it.semAuto && !it.soExplicar) steps.push("Salve com <kbd>Ctrl</kbd>+<kbd>S</kbd>: o site (e a API) recarregam sozinhos.");
+  if (steps.length) parts.push(`<div><h4>${it.soExplicar ? "Onde mostrar no código" : "Passo a passo"}</h4><ol class="steps">${steps.map((x) => `<li>${x}</li>`).join("")}</ol></div>`);
+
+  if (it.antes || it.depois) {
+    parts.push(`<div class="grid2">${it.antes ? codeBlock(it.depois ? "Antes (como está hoje)" : "Como está hoje", it.antes, it.depois ? "d" : "") : ""}${it.depois ? codeBlock(it.antes ? "Depois (exemplo)" : "Código para colar", it.depois, "a") : ""}</div>`);
+  }
+  if (it.codigo) parts.push(codeBlock("No código", it.codigo, ""));
   if (it.opcoes) {
-    parts.push(`<div><h4>Opções prontas para copiar</h4><div class="opts">${it.opcoes.map(([l, c]) =>
+    parts.push(`<div><h4>Outros pedidos parecidos</h4><div class="opts">${it.opcoes.map(([l, c]) =>
       `<div class="opt"><span class="lbl">${esc(l)}</span><code>${esc(c)}</code><button class="copy" data-copy="${esc(c)}">Copiar</button></div>`).join("")}</div></div>`);
   }
+  if (it.pedidos) {
+    parts.push(`<div><h4>${it.semAuto ? "Códigos para colar" : it.soExplicar ? "Se o professor perguntar mais" : "Pedidos com código pronto"}</h4><div class="peds">${it.pedidos.map((x) =>
+      `<div class="ped"><p>${esc(x.p)}</p>${codeBlock("Copiar e colar", x.c, "")}</div>`).join("")}</div></div>`);
+  }
+  if (it.explica) parts.push(`<div><h4>Por que funciona assim</h4><ul>${it.explica.map((e) => `<li>${e}</li>`).join("")}</ul></div>`);
   if (it.aviso) parts.push(`<p class="warn">${esc(it.aviso)}</p>`);
   if (it.prova) parts.push(`<div class="prove"><b>Como provar ao vivo</b>${esc(it.prova)}</div>`);
   if (it.fala) parts.push(`<div class="say"><b>O que falar</b>“${esc(it.fala)}”</div>`);
